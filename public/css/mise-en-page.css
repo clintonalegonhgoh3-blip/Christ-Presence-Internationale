@@ -454,3 +454,75 @@ body::before {
   font-size: var(--t-xs);
   color: var(--c-sur-nuit-doux);
 }
+
+/* ----- Pastille « culte en direct » ----- */
+.direct {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  padding: 0.35rem 0.8rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  border-radius: 999px;
+  background: #c42b1c;
+  color: #ffffff;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.direct:hover {
+  background: #a82217;
+}
+
+.direct__icone {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: currentColor;
+}
+
+.direct__compte {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.direct--live {
+  animation: direct-pulse 1.8s ease-out infinite;
+}
+
+@keyframes direct-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(196, 43, 28, 0.55); }
+  70%  { box-shadow: 0 0 0 0.6rem rgba(196, 43, 28, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(196, 43, 28, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .direct--live { animation: none; }
+}
+
+/* --- Pastille « culte en direct » : sous l'en-tête, en haut à droite --- */
+.direct-zone {
+  position: relative;
+  z-index: 5;
+}
+
+.direct-zone__interieur {
+  position: absolute;
+  top: var(--e-2);
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.direct-zone .direct {
+  pointer-events: auto;
+}
