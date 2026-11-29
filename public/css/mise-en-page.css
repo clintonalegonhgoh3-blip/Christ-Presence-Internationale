@@ -455,37 +455,13 @@ body::before {
   color: var(--c-sur-nuit-doux);
 }
 
-/* --- Bande « culte en direct » dans l'en-tête --- */
-.entete__direct {
-  background: var(--c-nuit);
-  border-bottom: 1px solid var(--c-trait-nuit);
-}
-
-.entete__direct-interieur {
-  display: flex;
-  justify-content: center;
-  padding-block: var(--e-2);
-}
-
-@media (min-width: 52rem) {
-  .entete__direct-interieur {
-    justify-content: flex-end;
-  }
-}
-
-/* Le panneau du menu tient compte de la hauteur de la bande. */
-@media (max-width: 72rem) {
-  .js .entete:has(.entete__direct) .menu {
-    max-height: calc(100dvh - 7.5rem - env(safe-area-inset-top, 0px));
-  }
-}
-
 /* ----- Pastille « culte en direct » ----- */
 .direct {
   display: inline-flex;
   align-items: center;
   gap: var(--e-2);
-  padding: var(--e-2) var(--e-4);
+  padding: 0.35rem 0.8rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   border-radius: 999px;
   background: #c42b1c;
   color: #ffffff;
@@ -528,4 +504,25 @@ body::before {
 
 @media (prefers-reduced-motion: reduce) {
   .direct--live { animation: none; }
+}
+
+/* --- Pastille « culte en direct » : sous l'en-tête, en haut à droite --- */
+.direct-zone {
+  position: relative;
+  z-index: 5;
+}
+
+.direct-zone__interieur {
+  position: absolute;
+  top: var(--e-2);
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.direct-zone .direct {
+  pointer-events: auto;
 }
