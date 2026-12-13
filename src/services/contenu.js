@@ -33,7 +33,10 @@ function estRempli(valeur) {
 function lireDate(texte) {
   if (typeof texte !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texte)) return null;
   const date = new Date(`${texte}T12:00:00Z`);
-  return Number.isNaN(date.getTime()) ? null : date;
+  if (Number.isNaN(date.getTime())) return null;
+  // JavaScript « rattrape » une date impossible (2026-02-31 devient le 3 mars) :
+  // on la refuse pour qu'une faute de frappe ne décale pas un événement sans prévenir.
+  return date.toISOString().slice(0, 10) === texte ? date : null;
 }
 
 // Garde les événements à venir (ou sans date valide), triés du plus proche au plus lointain.
@@ -49,6 +52,33 @@ function evenementsAVenir(evenements = [], maintenant = new Date()) {
       if (a.dateObjet && b.dateObjet) return a.dateObjet - b.dateObjet;
       if (a.dateObjet) return -1;
       if (b.dateObjet) return 1;
+      return 0;
+    });
+}
+
+// Garde les annonces visibles aujourd'hui, de la plus récente à la plus ancienne.
+// Une annonce a deux dates facultatives (AAAA-MM-JJ) :
+//   dateDebut : jour à partir duquel elle s'affiche (vide = tout de suite) ;
+//   dateFin   : dernier jour où elle s'affiche, inclus (vide = sans limite).
+// Comme pour les événements, une annonce expirée disparaît toute seule du site.
+function annoncesActives(annonces = [], maintenant = new Date()) {
+  const debutDuJour = new Date(maintenant);
+  debutDuJour.setUTCHours(0, 0, 0, 0);
+  const finDuJour = new Date(maintenant);
+  finDuJour.setUTCHours(23, 59, 59, 999);
+
+  return annonces
+    .map((annonce) => ({
+      ...annonce,
+      dateDebutObjet: lireDate(annonce.dateDebut),
+      dateFinObjet: lireDate(annonce.dateFin),
+    }))
+    .filter((annonce) => !annonce.dateDebutObjet || annonce.dateDebutObjet <= finDuJour)
+    .filter((annonce) => !annonce.dateFinObjet || annonce.dateFinObjet >= debutDuJour)
+    .sort((a, b) => {
+      if (a.dateDebutObjet && b.dateDebutObjet) return b.dateDebutObjet - a.dateDebutObjet;
+      if (a.dateDebutObjet) return -1;
+      if (b.dateDebutObjet) return 1;
       return 0;
     });
 }
@@ -96,6 +126,7 @@ module.exports = {
   estRempli,
   lireDate,
   evenementsAVenir,
+  annoncesActives,
   formaterDate,
   champsACompleter,
 };

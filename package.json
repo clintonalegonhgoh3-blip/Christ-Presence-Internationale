@@ -12,6 +12,7 @@
   },
   "license": "UNLICENSED",
   "dependencies": {
+    "@vercel/blob": "2.4.0",
     "ejs": "^7.0.2",
     "express": "^4.22.3",
     "express-rate-limit": "^8.7.2",
@@ -23,7 +24,7 @@
   },
   "private": true,
   "engines": {
-    "node": ">=18.11"
+    "node": ">=20"
   },
   "jest": {
     "testEnvironment": "node"

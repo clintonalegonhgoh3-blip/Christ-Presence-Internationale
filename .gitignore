@@ -3,5 +3,12 @@ dist/
 coverage/
 # Messages du formulaire : données personnelles, ne jamais les mettre sur GitHub
 data/
+# Secrets : mots de passe, clés. Seul .env.example (sans valeurs secrètes) va sur GitHub
 .env
+.env.*
+!.env.example
+# Dossier créé par l'outil en ligne de commande de Vercel (contient des identifiants de projet)
+.vercel/
+*.log
+*.tmp
 .DS_Store
