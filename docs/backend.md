@@ -42,6 +42,8 @@ Au démarrage, le serveur affiche des **avertissements** dans la console si une 
 
 ## 3. Mise en ligne sur Vercel
 
+> **Pour le chef de projet :** les étapes pas à pas de la mise en ligne, les tests à faire et le dépannage sont dans [`docs/mise-en-ligne.md`](mise-en-ligne.md).
+
 Le serveur (`src/server.js`) exporte l'application Express, ce que Vercel sait exécuter. **Rien n'a encore été déployé ni testé sur Vercel** : les points ci-dessous sont à vérifier au premier déploiement.
 
 ### Stockage des messages : Vercel Blob
