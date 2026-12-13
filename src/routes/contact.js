@@ -10,22 +10,31 @@ const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const config = require('../config');
 const { validerMessage } = require('../../shared/validation-contact');
-const { enregistrerMessage } = require('../services/messages');
+const { creerStockageFichier, stockageParDefaut } = require('../services/messages');
 const { notifierNouveauMessage } = require('../services/notification');
 const { donneesPage } = require('../rendu');
 
 const MESSAGE_LIMITE = 'Vous avez envoyé plusieurs messages en peu de temps. Réessayez dans quelques minutes.';
+const MESSAGE_INDISPONIBLE =
+  "La réception des messages n'est pas encore activée sur ce site. Contactez-nous par téléphone ou par courriel.";
 
 function creerRoutesContact(options = {}) {
   const routeur = express.Router();
-  const fichierMessages = options.fichierMessages || config.fichierMessages;
+  // Où enregistrer les messages : un stockage fourni (tests), un fichier précis (tests),
+  // sinon celui choisi par la configuration (fichier en local, Vercel Blob en ligne).
+  const stockage =
+    options.stockage || (options.fichierMessages ? creerStockageFichier(options.fichierMessages) : stockageParDefaut());
+  const stockageDisponible = options.stockageDisponible !== undefined ? options.stockageDisponible : stockage.disponible;
 
   // Anti-abus : nombre de messages limité par adresse IP.
+  // Les envois refusés (formulaire mal rempli, erreur) ne comptent pas : une
+  // faute de frappe dans le courriel ne doit pas consommer le quota du visiteur.
   const limiteur = rateLimit({
     windowMs: options.fenetreLimiteMs || config.fenetreLimiteMs,
     limit: options.limiteMessages || config.limiteMessages,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
+    skipFailedRequests: true,
     handler(req, res) {
       if (req.path.startsWith('/api/')) {
         return res.status(429).json({ ok: false, erreur: MESSAGE_LIMITE });
@@ -44,10 +53,15 @@ function creerRoutesContact(options = {}) {
     if (corps.site_web) {
       return { statut: 'ignore' };
     }
+    // Pas de stockage durable : on le dit tout de suite plutôt que de laisser le
+    // visiteur remplir le formulaire pour rien (et sans perdre son message en silence).
+    if (!stockageDisponible) {
+      return { statut: 'indisponible' };
+    }
     const { valide, erreurs, valeurs } = validerMessage(corps);
     if (!valide) return { statut: 'invalide', erreurs, valeurs };
 
-    const entree = await enregistrerMessage(valeurs, fichierMessages);
+    const entree = await stockage.enregistrer(valeurs);
     await notifierNouveauMessage(entree);
     return { statut: 'enregistre' };
   }
@@ -55,6 +69,9 @@ function creerRoutesContact(options = {}) {
   routeur.post('/api/contact', limiteur, async (req, res, next) => {
     try {
       const resultat = await traiterMessage(req.body);
+      if (resultat.statut === 'indisponible') {
+        return res.status(503).json({ ok: false, erreur: MESSAGE_INDISPONIBLE });
+      }
       if (resultat.statut === 'invalide') {
         return res.status(400).json({ ok: false, erreurs: resultat.erreurs });
       }
@@ -67,6 +84,14 @@ function creerRoutesContact(options = {}) {
   routeur.post('/contact', limiteur, async (req, res, next) => {
     try {
       const resultat = await traiterMessage(req.body);
+      if (resultat.statut === 'indisponible') {
+        return res
+          .status(503)
+          .render(
+            'contact',
+            donneesPage('contact', { extra: { formulaire: { envoye: false, erreurs: { general: MESSAGE_INDISPONIBLE }, valeurs: {} } } })
+          );
+      }
       if (resultat.statut === 'invalide') {
         return res.status(400).render(
           'contact',
