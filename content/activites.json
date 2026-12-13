@@ -39,5 +39,14 @@
       "lieu": "[À COMPLÉTER : lieu]",
       "description": "[À COMPLÉTER : description en une ou deux phrases]"
     }
+  ],
+  "annonces": [
+    {
+      "_aide": "Une annonce par bloc, pour les informations du moment (changement d'horaire, collecte, rappel…). dateDebut : premier jour d'affichage (vide = tout de suite). dateFin : dernier jour d'affichage, inclus (vide = sans limite). Format AAAA-MM-JJ : l'annonce disparaît toute seule après sa date de fin. Supprimez le bloc pour ne rien afficher.",
+      "titre": "[À COMPLÉTER : titre de l'annonce]",
+      "texte": "[À COMPLÉTER : texte de l'annonce en une ou deux phrases]",
+      "dateDebut": "",
+      "dateFin": ""
+    }
   ]
 }

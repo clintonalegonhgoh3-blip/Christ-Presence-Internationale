@@ -75,6 +75,11 @@ function donneesPage(idPage, { statique = false, maintenant = new Date(), extra 
     .evenementsAVenir(activites.evenements, maintenant)
     .map((evenement) => ({ ...evenement, dateFormatee: contenu.formaterDate(evenement.dateObjet) }));
 
+  // Annonces en cours (celles dont la date de fin n'est pas passée), la plus récente d'abord.
+  const annonces = contenu
+    .annoncesActives(activites.annonces, maintenant)
+    .map((annonce) => ({ ...annonce, dateFormatee: contenu.formaterDate(annonce.dateDebutObjet) }));
+
   return {
     ...creerOutils({ statique }),
     statique,
@@ -82,6 +87,9 @@ function donneesPage(idPage, { statique = false, maintenant = new Date(), extra 
     contenu: donnees,
     activites,
     evenements,
+    // Prochain événement dont la date est connue (null s'il n'y en a pas) : pour « prochaine activité » sur l'accueil.
+    prochainEvenement: evenements.find((evenement) => evenement.dateFormatee) || null,
+    annonces,
     page,
     pageActive: page.id,
     menu: PAGES.filter((p) => p.titreMenu),
