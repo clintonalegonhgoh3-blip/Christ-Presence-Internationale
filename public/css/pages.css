@@ -521,3 +521,7 @@
   gap: var(--e-3);
   padding-left: 1.3rem;
 }
+
+.bienvenue {
+  padding-block: var(--e-4);
+}

@@ -114,7 +114,6 @@
   "Ouvrez cette page dans Chrome.": "Open this page in Chrome.",
   "Touchez les trois points en haut à droite.": "Tap the three dots at the top right.",
   "Choisissez « Ajouter à l'écran d'accueil », puis « Installer ».": "Choose “Add to Home screen”, then “Install”.",
-  "Pour les membres et les responsables. Le reste du site est ouvert à tous, sans compte.": "For members and church leaders. The rest of the site is open to everyone, with no account.",
   "Mot de passe": "Password",
   "Se connecter": "Sign in",
   "Pas encore de compte ?": "No account yet?",
@@ -160,7 +159,6 @@
   "Direct dans": "Live in",
   "j": "d",
   "(s'ouvre dans un nouvel onglet)": "(opens in a new tab)",
-  "Code de connexion": "Sign-in code",
   "Code": "Code",
   "Valider": "Confirm",
   "Code à 6 chiffres": "6-digit code",
@@ -186,5 +184,12 @@
   "Ce code n’est pas le bon. Attendez le code suivant et réessayez.": "That code is not right. Wait for the next code and try again.",
   "Saisissez votre mot de passe pour confirmer.": "Enter your password to confirm.",
   "Vous changez de téléphone, ou il ne vous reste plus de codes de secours ? Recommencez l’installation : vous recevrez aussi de nouveaux codes de secours.": "Changing phones, or out of backup codes? Set it up again: you will also get new backup codes.",
-  "Recommencer l’installation": "Set up again"
+  "Recommencer l’installation": "Set up again",
+  "Vous êtes connecté.": "You are signed in.",
+  "Voir mon profil": "View my profile",
+  "Mon compte": "My account",
+  "Pour les membres de l'église. Le reste du site est ouvert à tous, sans compte.": "For church members. The rest of the site is open to everyone, no account needed.",
+  "Retour à l’espace des responsables": "Back to the church leaders' area",
+  "Ajoutez aussi la page suivante à vos favoris ou à votre écran d’accueil : c’est le seul endroit où vous pourrez vous connecter. Aucune page du site n’y conduit.": "Also add the next page to your bookmarks or home screen: it is the only place where you can sign in. No page on the site leads there.",
+  "Code de connexion": "Sign-in code"
 }

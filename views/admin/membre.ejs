@@ -47,6 +47,10 @@
   <section class="panneau etroit admin__bloc">
     <h2 class="carte__titre">Connexion</h2>
     <p><%= membre.mot_de_passe ? 'Cette personne a choisi un mot de passe. En cas d’oubli, créez un lien pour qu’elle en choisisse un nouveau.' : 'Cette personne ne peut pas encore se connecter. Créez un lien pour qu’elle choisisse son mot de passe.' %></p>
+    <% if (membre.role === 'responsable') { %>
+      <p>Un responsable se connecte seulement à cette adresse, à lui envoyer en privé :</p>
+      <p class="admin__lien"><%= adresseConnexion %></p>
+    <% } %>
     <form method="post" action="<%= admin %>/membres/<%= membre.id %>/lien">
       <%- include('mot-de-passe', { prefixe: 'lien-', erreur: formulaire.erreurs.lien }) %>
       <button class="bouton bouton--contour" type="submit">Créer un lien de connexion</button>

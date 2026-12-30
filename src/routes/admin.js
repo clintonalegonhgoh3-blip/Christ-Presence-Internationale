@@ -13,6 +13,8 @@ const { purger } = require('../services/entretien');
 const { inserer } = require('../base');
 const { asynchrone, afficher, texteDe, estIdentifiant } = require('./outils');
 const journal = require('../services/journal');
+const { ajouterAcces } = require('./acces');
+const { ajouterEspace } = require('./espace');
 const { chargerMembre, motDePasseRefuse } = require('./session');
 
 const ADMIN = adresse('admin');
@@ -33,12 +35,14 @@ function creerRoutesAdmin(base, { limiteConnexions }) {
   const noter = (req, action, options) => journal.noter(base, req.membre, action, options);
   const refuser = (req) => motDePasseRefuse(base, req, limiteConnexions);
 
-  routeur.use(chargerMembre(base), (req, res, next) => {
+  routeur.use(chargerMembre(base, 'responsable'), (req, res, next) => {
     req.langue = 'fr';
-    if (!req.membre) return res.redirect(303, adresse(req.enAttente ? 'code' : 'connexion'));
-    // Un simple membre voit la même page introuvable que pour une adresse inconnue.
-    return req.membre.role === 'responsable' ? next() : next('router');
+    next();
   });
+  ajouterAcces(routeur, base, { limiteConnexions });
+  // Tout ce qui suit demande un responsable qui a donné son mot de passe et son code.
+  routeur.use((req, res, next) => (req.membre ? next() : res.redirect(303, adresse(req.enAttente ? 'admin-code' : 'admin-connexion'))));
+  ajouterEspace(routeur, base, { chemin: '/compte', page: 'admin', lien: () => adresse('admin-compte'), limiteConnexions });
 
   // Un identifiant mal écrit donne une page introuvable, pas une erreur de base de données.
   routeur.param('id', (req, res, next, id) => (estIdentifiant(id) ? next() : next('router')));
@@ -107,7 +111,8 @@ function creerRoutesAdmin(base, { limiteConnexions }) {
   // --- Membres ---
   const fiche = (req, res, statut, { membre, valeurs, erreurs = {}, lien }) =>
     montrer(req, res.status(statut), 'membre', membre ? membre.nom : 'Ajouter un membre',
-      { membre, formulaire: { valeurs: valeurs || membre || {}, erreurs }, lienActivation: lien, section: 'membres' });
+      { membre, adresseConnexion: `${siteDe(req)}${ADMIN}`, formulaire: { valeurs: valeurs || membre || {}, erreurs }, lienActivation: lien, section: 'membres' });
+  const siteDe = (req) => `${config.enProduction ? 'https' : req.protocol}://${req.get('host')}`;
   const lireMembre = (req) => comptes.trouverMembre(base, req.params.id);
 
   routeur.get('/membres', asynchrone(async (req, res) => {
@@ -173,7 +178,7 @@ function creerRoutesAdmin(base, { limiteConnexions }) {
     if (refus) return fiche(req, res, 400, { membre, erreurs: { lien: refus } });
     const jeton = await comptes.creerActivation(base, membre.id);
     await noter(req, 'Lien de connexion créé', { cible: membre.id });
-    return fiche(req, res, 200, { membre, lien: `${config.enProduction ? 'https' : req.protocol}://${req.get('host')}${adresse('activer', membre.langue)}?jeton=${jeton}` });
+    return fiche(req, res, 200, { membre, lien: `${siteDe(req)}${adresse('activer', membre.langue)}?jeton=${jeton}` });
   }));
 
   routeur.post('/membres/:id/code', asynchrone(async (req, res, next) => {

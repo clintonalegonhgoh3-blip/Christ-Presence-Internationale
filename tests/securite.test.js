@@ -19,14 +19,14 @@ afterAll(() => base.fermer());
 const lire = (chemin, c = cookie) => request(app).get(chemin).set('Cookie', c);
 const envoyer = (chemin, donnees = {}, c = cookie, a = app) => request(a).post(chemin).type('form').set('Cookie', c).send(donnees);
 const cookieDe = (reponse) => reponse.headers['set-cookie'].at(-1).split(';')[0];
-const seConnecter = async () => cookieDe(await envoyer('/connexion', { courriel: 'chef@exemple.com', mot_de_passe: MOT_DE_PASSE }, '').expect(303).expect('location', '/connexion/code'));
+const seConnecter = async () => cookieDe(await envoyer('/admin/connexion', { courriel: 'chef@exemple.com', mot_de_passe: MOT_DE_PASSE }, '').expect(303).expect('location', '/admin/code'));
 const actions = async () => (await base.requete('select action from journal order by le')).map((l) => l.action);
 
 async function installer() {
   const attente = await seConnecter();
-  const { text } = await lire('/connexion/code', attente).expect(200);
+  const { text } = await lire('/admin/code', attente).expect(200);
   const cle = /secret=([A-Z2-7]{32})/.exec(text)[1];
-  const reponse = await envoyer('/connexion/code', { code: codes.codePour(cle, codes.pasActuel()) }, attente).expect(200);
+  const reponse = await envoyer('/admin/code', { code: codes.codePour(cle, codes.pasActuel()) }, attente).expect(200);
   return { cle, attente, session: cookieDe(reponse), secours: [...reponse.text.matchAll(/<li>([A-Z2-7]{5}-[A-Z2-7]{5})<\/li>/g)].map((m) => m[1]) };
 }
 
@@ -40,9 +40,9 @@ test('le calcul du code suit la norme RFC 6238', () => {
 
 test('le mot de passe seul n’ouvre ni l’espace des responsables ni le compte', async () => {
   const attente = await seConnecter();
-  await lire('/admin', attente).expect(303).expect('location', '/connexion/code');
-  await lire('/mon-espace', attente).expect(303).expect('location', '/connexion/code');
-  await envoyer('/mon-espace/profil', { nom: 'Pirate' }, attente).expect(303);
+  await lire('/admin', attente).expect(303).expect('location', '/admin/code');
+  await lire('/admin/compte', attente).expect(303).expect('location', '/admin/code');
+  await envoyer('/admin/compte/profil', { nom: 'Pirate' }, attente).expect(303);
   await envoyer(`/admin/membres/${chef.id}/supprimer`, { mot_de_passe_actuel: MOT_DE_PASSE }, attente).expect(303);
   expect((await comptes.trouverMembre(base, chef.id)).nom).toBe('Chef Test');
 });
@@ -51,18 +51,18 @@ test('installation, puis connexion : un code ne sert qu’une fois et le jeton d
   const { cle, attente, session, secours } = await installer();
   expect(secours).toHaveLength(10);
   await lire('/admin', session).expect(200);
-  await lire('/admin', attente).expect(303).expect('location', '/connexion');
+  await lire('/admin', attente).expect(303).expect('location', '/admin/connexion');
   const suivante = await seConnecter();
-  expect((await lire('/connexion/code', suivante)).text).not.toContain('secret=');
+  expect((await lire('/admin/code', suivante)).text).not.toContain('secret=');
   const { code_dernier_pas: pas } = await comptes.trouverMembre(base, chef.id);
-  await envoyer('/connexion/code', { code: codes.codePour(cle, pas) }, suivante).expect(401);
-  await envoyer('/connexion/code', { code: codes.codePour(cle, pas + 1) }, suivante).expect(303).expect('location', '/admin');
+  await envoyer('/admin/code', { code: codes.codePour(cle, pas) }, suivante).expect(401);
+  await envoyer('/admin/code', { code: codes.codePour(cle, pas + 1) }, suivante).expect(303).expect('location', '/admin');
 });
 
 test('un code de secours ne sert qu’une fois', async () => {
   const { secours } = await installer();
-  await envoyer('/connexion/code', { code: secours[0].toLowerCase() }, await seConnecter()).expect(303);
-  await envoyer('/connexion/code', { code: secours[0] }, await seConnecter()).expect(401);
+  await envoyer('/admin/code', { code: secours[0].toLowerCase() }, await seConnecter()).expect(303);
+  await envoyer('/admin/code', { code: secours[0] }, await seConnecter()).expect(401);
   expect(await actions()).toEqual(expect.arrayContaining(['Code à 6 chiffres installé', 'Connexion avec un code de secours', 'Code à 6 chiffres refusé']));
 });
 
@@ -71,15 +71,15 @@ test('les essais de code sont limités', async () => {
   await installer();
   await base.executer('delete from tentatives');
   const attente = await seConnecter();
-  await envoyer('/connexion/code', { code: '000000' }, attente, limitee).expect(401);
-  await envoyer('/connexion/code', { code: '000000' }, attente, limitee).expect(401);
-  await envoyer('/connexion/code', { code: '000000' }, attente, limitee).expect(429);
+  await envoyer('/admin/code', { code: '000000' }, attente, limitee).expect(401);
+  await envoyer('/admin/code', { code: '000000' }, attente, limitee).expect(401);
+  await envoyer('/admin/code', { code: '000000' }, attente, limitee).expect(429);
 });
 
 test('changer de connexion internet ne contourne pas le blocage des essais', async () => {
   const limitee = creerApp({ base, limiteConnexions: 2 });
   limitee.set('trust proxy', 1);
-  const essayer = (ip, mdp) => request(limitee).post('/connexion').set('X-Forwarded-For', ip).type('form').send({ courriel: 'chef@exemple.com', mot_de_passe: mdp });
+  const essayer = (ip, mdp) => request(limitee).post('/admin/connexion').set('X-Forwarded-For', ip).type('form').send({ courriel: 'chef@exemple.com', mot_de_passe: mdp });
   for (const n of [1, 2, 3, 4]) await essayer(`10.0.0.${n}`, 'faux').expect(401);
   await essayer('10.0.0.5', MOT_DE_PASSE).expect(429);
   expect((await actions()).filter((a) => a === 'Mot de passe refusé à la connexion')).toHaveLength(4);
@@ -90,7 +90,7 @@ test('un responsable est déconnecté après 2 heures sans activité et après 2
   await base.executer("update sessions set vu_le = now() - interval '110 minutes'");
   await lire('/admin').expect(200);
   await base.executer("update sessions set vu_le = now() - interval '121 minutes'");
-  await lire('/admin').expect(303).expect('location', '/connexion');
+  await lire('/admin').expect(303).expect('location', '/admin/connexion');
   await base.executer("update sessions set vu_le = now(), cree_le = now() - interval '25 hours'");
   await lire('/admin').expect(303);
   await lire('/mon-espace', membre).expect(200);
@@ -111,11 +111,41 @@ test('les actions graves redemandent le mot de passe', async () => {
   expect((await comptes.trouverMembre(base, membre.id)).role).toBe('responsable');
 });
 
-test('un membre nommé responsable doit se reconnecter avec un code', async () => {
-  const { membre } = await connecte(base);
-  const session = `cpi_session=${await comptes.ouvrirSession(base, membre.id)}`;
+test('un membre nommé responsable perd sa connexion de membre et doit donner un code', async () => {
+  const { membre, cookie: session } = await connecte(base);
   await base.requete("update membres set role = 'responsable' where id = $1", [membre.id]);
-  await lire('/admin', session).expect(303).expect('location', '/connexion/code');
+  await lire('/mon-espace', session).expect(303).expect('location', '/connexion');
+  await lire('/admin', session).expect(303).expect('location', '/admin/connexion');
+});
+
+test('les deux connexions sont séparées et refusent l’autre compte avec le même message', async () => {
+  await connecte(base);
+  const essayer = (chemin, courriel, mdp = MOT_DE_PASSE) => envoyer(chemin, { courriel, mot_de_passe: mdp }, '');
+  const alerte = (r) => /role="alert">([^<]+)/.exec(r.text)[1];
+  const inconnu = alerte(await essayer('/connexion', 'inconnu@exemple.com').expect(401));
+  const bon = await essayer('/connexion', 'chef@exemple.com').expect(401);
+  expect(alerte(bon)).toBe(inconnu);
+  expect(bon.headers['set-cookie']).toBeUndefined();
+  expect(alerte(await essayer('/connexion', 'chef@exemple.com', 'faux').expect(401))).toBe(inconnu);
+  expect(alerte(await essayer('/admin/connexion', 'awa@exemple.com').expect(401))).toBe(inconnu);
+  expect(await actions()).toEqual(['Essai de connexion refusé sur la page des membres', 'Essai de connexion refusé sur la page des membres']);
+});
+
+test('des échecs sur la page des membres ne bloquent pas un responsable', async () => {
+  const limitee = creerApp({ base, limiteConnexions: 2 });
+  limitee.set('trust proxy', 1);
+  const essayer = (chemin, ip, mdp) => request(limitee).post(chemin).set('X-Forwarded-For', ip).type('form').send({ courriel: 'chef@exemple.com', mot_de_passe: mdp });
+  for (const n of [1, 2, 3, 4]) await essayer('/connexion', `10.0.0.${n}`, 'faux').expect(401);
+  await essayer('/connexion', '10.0.0.5', 'faux').expect(429);
+  await essayer('/admin/connexion', '10.0.0.6', MOT_DE_PASSE).expect(303);
+});
+
+test('le cookie des responsables n’est envoyé qu’à leur adresse, et le reste du site l’ignore', async () => {
+  const reponse = await envoyer('/admin/connexion', { courriel: 'chef@exemple.com', mot_de_passe: MOT_DE_PASSE }, '');
+  expect(reponse.headers['set-cookie'][0]).toMatch(/^cpi_responsable=.*Path=\/admin;.*HttpOnly/);
+  await lire('/mon-espace').expect(303).expect('location', '/connexion');
+  await envoyer('/admin/deconnexion').expect(303).expect('location', '/admin/connexion');
+  await lire('/admin').expect(303);
 });
 
 test('changer un numéro de don demande le mot de passe et garde la saisie en cas de refus', async () => {
@@ -134,7 +164,7 @@ test('téléphone perdu : le code est remis à zéro et les connexions sont ferm
   const { session } = await installer();
   await envoyer(`/admin/membres/${chef.id}/code`, { mot_de_passe_actuel: MOT_DE_PASSE }).expect(303);
   await lire('/admin', session).expect(303);
-  expect((await lire('/connexion/code', await seConnecter())).text).toContain('secret=');
+  expect((await lire('/admin/code', await seConnecter())).text).toContain('secret=');
 });
 
 test('le journal montre qui a fait quoi, sans garder le nom d’un membre supprimé', async () => {
@@ -155,7 +185,7 @@ test('en production, l’adresse secrète est obligatoire et ne peut pas être u
   expect(() => verifierAdresseAdmin('/porte-du-jardin-42', true)).not.toThrow();
 });
 
-test('avec une adresse secrète, /admin est une page introuvable et seuls les responsables voient l’adresse', async () => {
+test('avec une adresse secrète, /admin est une page introuvable et aucune page publique ne montre l’adresse', async () => {
   const secrete = 'porte-du-jardin-42';
   process.env.ADRESSE_ADMIN = secrete;
   let cachee;
@@ -167,12 +197,14 @@ test('avec une adresse secrète, /admin est une page introuvable et seuls les re
     const reponse = await voir('/admin', c).expect(404);
     expect(reponse.text).not.toContain(secrete);
   }
-  const refus = await voir(`/${secrete}`, simple).expect(404);
-  expect(refus.text).toBe((await voir('/inconnu', simple)).text);
+  const entree = await voir(`/${secrete}/connexion`, '').expect(200);
+  // Ajoutée à l'écran d'accueil, cette page doit garder sa propre adresse.
+  expect(entree.text).not.toContain('rel="manifest"');
   const menu = await voir(`/${secrete}`, cookie).expect(200);
   expect(menu.text).toContain(`href="/${secrete}/membres"`);
   expect(menu.text).not.toContain('"/admin');
-  expect((await voir('/mon-espace', cookie)).text).toContain(`href="/${secrete}"`);
+  expect((await voir(`/${secrete}/compte`, cookie)).text).toContain(`action="/${secrete}/compte/mot-de-passe"`);
+  expect((await voir(`/${secrete}/membres/${chef.id}`, cookie)).text).toMatch(new RegExp(`http://[^<]+/${secrete}<`));
   expect((await voir('/mon-espace', simple)).text).not.toContain(secrete);
   for (const chemin of ['/', '/connexion', '/robots.txt', '/sw.js']) expect((await voir(chemin, '')).text).not.toContain(secrete);
 });

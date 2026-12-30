@@ -41,7 +41,7 @@ test('une personne ajoutée par un responsable ne peut pas être usurpée par un
 
 test('la connexion accepte le bon mot de passe et refuse le mauvais', async () => {
   await connecte(base);
-  await envoyer('/connexion', { courriel: ' AWA@exemple.com ', mot_de_passe: MOT_DE_PASSE }).expect(303).expect('location', '/mon-espace');
+  await envoyer('/connexion', { courriel: ' AWA@exemple.com ', mot_de_passe: MOT_DE_PASSE }).expect(303).expect('location', '/?bienvenue=connexion');
   const refus = await envoyer('/connexion', { courriel: 'awa@exemple.com', mot_de_passe: 'mauvais-mot' });
   expect(refus.status).toBe(401);
   expect(refus.headers['set-cookie']).toBeUndefined();
@@ -93,7 +93,7 @@ test('le membre supprime son compte avec son mot de passe', async () => {
 
 test('le dernier responsable ne peut pas supprimer son compte', async () => {
   const { cookie } = await connecte(base, { role: 'responsable' });
-  const reponse = await envoyer('/mon-espace/supprimer', { mot_de_passe_actuel: MOT_DE_PASSE }, cookie);
+  const reponse = await envoyer('/admin/compte/supprimer', { mot_de_passe_actuel: MOT_DE_PASSE }, cookie);
   expect(reponse.status).toBe(400);
   expect(await base.requete('select id from membres')).toHaveLength(1);
 });
@@ -107,4 +107,11 @@ test('un lien d’activation ne sert qu’une fois et expire', async () => {
   const vieux = await comptes.creerActivation(base, membre.id);
   await base.requete("update activations set expire_le = now() - interval '1 minute'");
   await request(app).get(`/activer?jeton=${vieux}`).expect(404);
+});
+
+test('après la connexion ou l’inscription, l’accueil salue la personne dans sa langue', async () => {
+  const reponse = await envoyer('/en/inscription', inscription).expect(303).expect('location', '/en?bienvenue=inscription');
+  expect((await request(app).get(reponse.headers.location)).text).toContain('still needs to confirm');
+  expect((await request(app).get('/?bienvenue=connexion')).text).toContain('Vous êtes connecté.');
+  expect((await request(app).get('/')).text).not.toContain('class="conteneur bienvenue"');
 });

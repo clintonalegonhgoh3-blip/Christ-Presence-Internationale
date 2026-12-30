@@ -5,31 +5,39 @@ const comptes = require('../services/comptes');
 const { limiteDepassee } = require('../services/entretien');
 const { asynchrone, texteDe } = require('./outils');
 
-const NOM = 'cpi_session';
+// Deux cookies séparés. Celui des responsables n'est envoyé qu'à l'adresse secrète : le reste
+// du site ne voit jamais qu'un responsable est connecté.
+const COOKIES = {
+  membre: { nom: 'cpi_session', path: '/' },
+  responsable: { nom: 'cpi_responsable', path: adresse('admin') },
+};
 const TROP_D_ESSAIS = 'Trop d’essais. Réessayez dans 15 minutes.';
 
 // Le jeton ne contient que des lettres, chiffres, « - » et « _ » (voir services/comptes.js).
-const lireJeton = (req) => (new RegExp(`(?:^|;\\s*)${NOM}=([\\w-]+)`).exec(req.get('cookie') || '') || [])[1];
-const REGLAGES = { path: '/', httpOnly: true, sameSite: 'lax', secure: config.enProduction };
+const lireJeton = (req, role) => (new RegExp(`(?:^|;\\s*)${COOKIES[role].nom}=([\\w-]+)`).exec(req.get('cookie') || '') || [])[1];
+const REGLAGES = { httpOnly: true, sameSite: 'lax', secure: config.enProduction };
 
 async function connecter(base, res, membre, options) {
   const heures = membre.role === 'responsable' ? config.heuresSession : comptes.JOURS_SESSION * 24;
-  res.cookie(NOM, await comptes.ouvrirSession(base, membre.id, options), { ...REGLAGES, maxAge: heures * 3600 * 1000 });
+  const { nom, path } = COOKIES[membre.role];
+  res.cookie(nom, await comptes.ouvrirSession(base, membre.id, options), { ...REGLAGES, path, maxAge: heures * 3600 * 1000 });
 }
 
-async function deconnecter(base, req, res) {
-  const jeton = lireJeton(req);
+async function deconnecter(base, req, res, role) {
+  const jeton = lireJeton(req, role);
   if (jeton) await comptes.fermerSession(base, jeton);
-  res.clearCookie(NOM, REGLAGES);
+  res.clearCookie(COOKIES[role].nom, { ...REGLAGES, path: COOKIES[role].path });
 }
 
+// role : le côté du site concerné. Une connexion de l'autre côté est ignorée.
 // Charge req.membre et interdit toute copie de la page (navigateur, application, hébergeur).
 // Un responsable qui n'a pas encore donné son code n'est pas connecté : il est seulement
 // dans req.enAttente, que seule la page du code utilise.
-const chargerMembre = (base) => asynchrone(async (req, res, next) => {
+const chargerMembre = (base, role) => asynchrone(async (req, res, next) => {
   res.set('Cache-Control', 'no-store');
-  const membre = await comptes.membreDeSession(base, lireJeton(req));
-  const attente = Boolean(membre) && membre.role === 'responsable' && !membre.code_valide;
+  const trouve = await comptes.membreDeSession(base, lireJeton(req, role));
+  const membre = trouve && trouve.role === role ? trouve : null;
+  const attente = Boolean(membre) && role === 'responsable' && !membre.code_valide;
   req.membre = attente ? null : membre;
   req.enAttente = attente ? membre : null;
   next();
@@ -37,7 +45,7 @@ const chargerMembre = (base) => asynchrone(async (req, res, next) => {
 
 function exigerMembre(req, res, next) {
   if (req.membre) return next();
-  return res.redirect(303, adresse(req.enAttente ? 'code' : 'connexion', req.langue));
+  return res.redirect(303, adresse('connexion', req.langue));
 }
 
 // Avant une action sensible, on redemande le mot de passe (avec limite d'essais).

@@ -8,10 +8,11 @@
         <p><strong><%= t('Notez ces codes sur papier, maintenant. Ils ne seront plus affichés.') %></strong> <%= t('Si vous perdez votre téléphone, chacun permet de se connecter une seule fois à la place du code à 6 chiffres.') %></p>
         <ul class="codes-secours" role="list"><% secours.forEach(function (code) { %><li><%= code %></li><% }) %></ul>
         <button class="bouton bouton--contour" type="button" data-copier="<%= secours.join('\n') %>" data-copie="<%= t('Codes copiés') %>" hidden><%= t('Copier les codes') %></button>
-        <a class="bouton bouton--principal bouton--large" href="<%= suite %>"><%= t('J’ai noté mes codes, continuer') %></a>
+        <p><%= t('Ajoutez aussi la page suivante à vos favoris ou à votre écran d’accueil : c’est le seul endroit où vous pourrez vous connecter. Aucune page du site n’y conduit.') %></p>
+        <a class="bouton bouton--principal bouton--large" href="<%= lien('admin') %>"><%= t('J’ai noté mes codes, continuer') %></a>
       </div>
     <% } else { %>
-      <form class="formulaire panneau" method="post" action="<%= lien('code') %>">
+      <form class="formulaire panneau" method="post" action="<%= lien('admin-code') %>">
         <% if (installation) { %>
           <p><%= t('Pour protéger les prières et les données des membres, chaque responsable se connecte avec un code qui change toutes les 30 secondes.') %></p>
           <ol class="etapes-code">

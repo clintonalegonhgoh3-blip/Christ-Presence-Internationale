@@ -42,7 +42,8 @@ Chaque problème trouvé devient une *issue* GitHub avec : la page, l'appareil, 
 - [ ] Page Dons : envoyer un petit montant à chaque numéro et vérifier que le nom du titulaire est le bon, **avant** l'ouverture au public.
 - [ ] Créer un compte, le confirmer depuis Membres, puis le supprimer depuis « Mon espace ».
 - [ ] Mot de passe oublié : le lien créé par un responsable fonctionne une seule fois.
-- [ ] En ligne, `/admin` affiche « Page introuvable », et l'adresse secrète aussi pour un simple membre.
+- [ ] En ligne, `/admin` affiche « Page introuvable ». Un responsable est refusé sur `/connexion`, et un simple membre à l'adresse secrète.
+- [ ] Après sa connexion, un membre arrive sur l'accueil.
 - [ ] Un responsable installe son code à 6 chiffres sur un vrai téléphone, puis se connecte avec un code de secours.
 - [ ] Installer l'application sur un iPhone et un Android, puis l'ouvrir en mode avion : les pages déjà vues s'affichent.
 

@@ -1,6 +1,15 @@
 <%# Page d'accueil. Responsable : FRONTEND 1 %>
 <%- include('partials/debut') %>
 
+<% if (locals.bienvenue) { %>
+  <div class="conteneur bienvenue">
+    <p class="alerte alerte--succes" role="status">
+      <%= bienvenue === 'inscription' ? t('Votre inscription est enregistrée. Un responsable doit encore la confirmer.') : t('Vous êtes connecté.') %>
+      <a href="<%= lien('espace') %>"><%= t('Voir mon profil') %></a>
+    </p>
+  </div>
+<% } %>
+
 <section class="hero" aria-labelledby="hero-titre">
   <div class="conteneur hero__grille">
     <div class="hero__texte">

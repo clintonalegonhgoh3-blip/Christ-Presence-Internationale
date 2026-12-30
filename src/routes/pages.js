@@ -11,7 +11,9 @@ function creerRoutesPages(base) {
     routeur.get(page.chemin, asynchrone((req, res) => {
       // Après un envoi, ?envoye=1 affiche la confirmation.
       const envoye = ['contact', 'priere'].includes(page.id) && req.query.envoye === '1';
-      return afficher(base, req, res, page.id, page.vue, { formulaire: { envoye, erreurs: {}, valeurs: {} } });
+      // Après une connexion ou une inscription, l'accueil affiche un mot de bienvenue.
+      const bienvenue = page.id === 'accueil' && ['connexion', 'inscription'].includes(req.query.bienvenue) ? req.query.bienvenue : null;
+      return afficher(base, req, res, page.id, page.vue, { bienvenue, formulaire: { envoye, erreurs: {}, valeurs: {} } });
     }));
   }
 

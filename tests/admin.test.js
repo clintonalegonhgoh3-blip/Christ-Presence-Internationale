@@ -27,21 +27,21 @@ async function formulaireTextes(nom) {
   return { version: /name="version" value="([^"]+)"/.exec(text)[1] };
 }
 
-const ECRANS = ['', '/prieres', '/messages', '/membres', '/membres/nouveau', '/evenements', '/evenements/nouveau', '/predications', '/predications/nouveau', '/textes', '/journal', ...Object.keys(RUBRIQUES).map((r) => `/textes/${r}`)];
+const ECRANS = ['', '/prieres', '/messages', '/membres', '/membres/nouveau', '/evenements', '/evenements/nouveau', '/predications', '/predications/nouveau', '/textes', '/journal', '/compte', ...Object.keys(RUBRIQUES).map((r) => `/textes/${r}`)];
 
 test.each(ECRANS)('/admin%s : visible par un responsable, refusé aux autres', async (chemin) => {
   await lire(`/admin${chemin}`).expect(200).expect('cache-control', 'no-store');
-  await lire(`/admin${chemin}`, '').expect(303).expect('location', '/connexion');
+  await lire(`/admin${chemin}`, '').expect(303).expect('location', '/admin/connexion');
   const simple = await connecte(base);
-  const refus = await lire(`/admin${chemin}`, simple.cookie).expect(404);
-  expect(refus.text).toContain('Page introuvable');
-  expect(refus.text).not.toMatch(/responsables? :|Accès réservé/);
+  await lire(`/admin${chemin}`, simple.cookie).expect(303).expect('location', '/admin/connexion');
+  // Même un jeton de membre glissé dans le cookie des responsables n'ouvre rien.
+  await lire(`/admin${chemin}`, simple.cookie.replace('cpi_session', 'cpi_responsable')).expect(303).expect('location', '/admin/connexion');
 });
 
 test('un simple membre ne peut rien modifier', async () => {
   const simple = await connecte(base);
-  await envoyer(`/admin/membres/${simple.membre.id}`, { nom: 'Awa', role: 'responsable' }, simple.cookie).expect(404);
-  await envoyer(`/admin/membres/${chef.id}/lien`, {}, simple.cookie).expect(404);
+  await envoyer(`/admin/membres/${simple.membre.id}`, { nom: 'Awa', role: 'responsable' }, simple.cookie).expect(303);
+  await envoyer(`/admin/membres/${chef.id}/lien`, {}, simple.cookie).expect(303);
   expect((await comptes.trouverMembre(base, simple.membre.id)).role).toBe('membre');
 });
 
@@ -168,7 +168,7 @@ test('le premier accès responsable ne se rouvre pas une fois utilisé', async (
   await base.executer('delete from membres');
   await ouvrirPremierAcces(base, 'code-secret-de-test');
   await ouvrirPremierAcces(base, 'code-secret-de-test');
-  await request(app).post('/activer').type('form').send({ jeton: 'code-secret-de-test', mot_de_passe: MOT_DE_PASSE }).expect(303).expect('location', '/connexion/code');
+  await request(app).post('/activer').type('form').send({ jeton: 'code-secret-de-test', mot_de_passe: MOT_DE_PASSE }).expect(303).expect('location', '/admin/code');
   await ouvrirPremierAcces(base, 'code-secret-de-test');
   await request(app).get('/activer?jeton=code-secret-de-test').expect(404);
 });

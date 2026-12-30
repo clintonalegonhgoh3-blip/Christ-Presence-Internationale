@@ -1,6 +1,6 @@
 <%# Début commun à toutes les pages : <head>, lien d'évitement, en-tête et menu. Responsable : FRONTEND 1 %>
 <%
-  const privee = ['connexion', 'code', 'inscription', 'activer', 'espace', 'admin'].includes(page.id);
+  const privee = ['connexion', 'inscription', 'activer', 'espace', 'admin'].includes(page.id);
   const autreLangue = langue === 'fr' ? 'en' : 'fr';
 %>
 <!doctype html>
@@ -16,7 +16,8 @@
   <meta name="theme-color" content="#121428" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="<%= ressource('img/favicon.svg') %>" type="image/svg+xml">
   <link rel="apple-touch-icon" href="<%= ressource('img/icone-apple.png') %>">
-  <% if (!statique) { %><link rel="manifest" href="/<%= langue === 'en' ? 'manifest-en' : 'manifest' %>.webmanifest"><% } %>
+  <%# Sans manifeste, « Ajouter à l'écran d'accueil » garde l'adresse des responsables et non celle du site. %>
+  <% if (!statique && page.id !== 'admin') { %><link rel="manifest" href="/<%= langue === 'en' ? 'manifest-en' : 'manifest' %>.webmanifest"><% } %>
   <link rel="stylesheet" href="<%= ressource('css/polices.css') %>">
   <link rel="stylesheet" href="<%= ressource('css/base.css') %>">
   <link rel="stylesheet" href="<%= ressource('css/mise-en-page.css') %>">
@@ -59,7 +60,7 @@
             <li><a class="menu__lien menu__langue" href="<%= lienDans(page.id, autreLangue) %>" lang="<%= autreLangue %>" hreflang="<%= autreLangue %>"><%= autreLangue === 'en' ? 'English' : 'Français' %></a></li>
           <% } %>
         </ul>
-        <% if (!statique) { %>
+        <% if (!statique && page.id !== 'admin') { %>
           <a class="bouton bouton--principal menu__action" href="<%= lien('espace') %>"><%= t('Mon espace') %></a>
         <% } %>
       </nav>
