@@ -149,3 +149,23 @@ test('les prières et messages de plus de 12 mois sont supprimés', async () => 
   await purger(base);
   expect(await base.requete('select sujet from prieres')).toEqual([{ sujet: 'récente' }]);
 });
+
+test('la pastille « Culte en direct » apparaît dès qu’un lien est enregistré', async () => {
+  expect((await request(app).get('/')).text).not.toContain('class="direct"');
+  const { version } = await formulaireTextes('site');
+  await envoyer('/admin/textes/site', { version, 'direct.url': 'https://www.youtube.com/@exemple/live' }).expect(303);
+  expect((await request(app).get('/')).text).toContain('data-texte-attente="Direct dans"');
+  expect((await request(app).get('/en')).text).toContain('data-texte-attente="Live in"');
+});
+
+test('le premier accès responsable ne se rouvre pas une fois utilisé', async () => {
+  const { ouvrirPremierAcces } = require('../src/services/comptes');
+  await ouvrirPremierAcces(base, 'code-secret-de-test');
+  await request(app).get('/activer?jeton=code-secret-de-test').expect(404);
+  await base.executer('delete from membres');
+  await ouvrirPremierAcces(base, 'code-secret-de-test');
+  await ouvrirPremierAcces(base, 'code-secret-de-test');
+  await request(app).post('/activer').type('form').send({ jeton: 'code-secret-de-test', mot_de_passe: MOT_DE_PASSE }).expect(303).expect('location', '/admin');
+  await ouvrirPremierAcces(base, 'code-secret-de-test');
+  await request(app).get('/activer?jeton=code-secret-de-test').expect(404);
+});

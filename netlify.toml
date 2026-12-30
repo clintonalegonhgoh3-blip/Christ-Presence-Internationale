@@ -1,0 +1,9 @@
+[build]
+  publish = "public"
+  command = "echo 'Aucune étape de construction'"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[server]
+  includedFiles = ["views/**", "content/**", "locales/**", "shared/**", "src/**"]

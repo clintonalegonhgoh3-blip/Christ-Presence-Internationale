@@ -93,7 +93,7 @@ Les tests se lancent aussi automatiquement sur GitHub à chaque *pull request* (
 
 ## 6. Comment ça marche
 
-- **Base de données** : PostgreSQL en ligne (`DATABASE_URL`), PostgreSQL embarqué (PGlite) sur un ordinateur et dans les tests. Les tables sont dans `src/base/schema.sql`, créées au démarrage.
+- **Base de données** : PostgreSQL en ligne (`DATABASE_URL`), PostgreSQL embarqué (PGlite) sur un ordinateur et dans les tests. La structure est dans `netlify/database/migrations/` : pour la changer, ajouter un nouveau dossier daté, ne jamais modifier une migration déjà appliquée.
 - **Langues** : les phrases fixes sont écrites en français dans le code, `t('Menu')`, et traduites dans `locales/en.json`. Un test échoue si une traduction manque.
 - **Comptes** : mots de passe hachés (scrypt), session de 30 jours dans un cookie. Le site n'envoie pas de courriel : en cas d'oubli, un responsable crée un lien à usage unique et l'envoie lui-même.
 - **Formulaires** : ils fonctionnent sans JavaScript. Protections : 5 envois par 15 minutes et par visiteur, champ piège anti-robots, refus des envois venant d'un autre site.
@@ -109,3 +109,5 @@ Les tests se lancent aussi automatiquement sur GitHub à chaque *pull request* (
 ## 8. Mise en ligne
 
 L'application a besoin d'un hébergeur Node.js 22 et d'une base PostgreSQL. Variables : voir `.env.example`. En production, le serveur refuse de démarrer sans `DATABASE_URL`, pour ne jamais perdre de données en silence. Le site doit être servi en HTTPS, sinon la connexion ne fonctionne pas.
+
+**Netlify** (site d'essai) : l'application tourne sur Netlify Server (accès anticipé, `netlify/server/index.mjs`) avec Netlify Database. Netlify applique les migrations avant chaque mise en ligne. Au tout premier démarrage, la variable secrète `PREMIER_ACCES` ouvre `/activer?jeton=<sa valeur>` pour choisir le mot de passe du premier responsable (adresse de connexion `responsable@eglise.example`, à changer ensuite dans `/admin/membres`). Ce lien cesse de fonctionner dès qu'il a servi.

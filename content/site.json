@@ -40,6 +40,14 @@
       "en": "9 am – 11:30 am"
     }
   },
+  "direct": {
+    "_aide": "Pastille « Culte en direct » avec décompte. Collez le lien de votre chaîne ou de votre page (YouTube, Facebook…). Lien vide : la pastille n'apparaît pas. Jour en français (dimanche), heure au format 09:00, durée en minutes.",
+    "url": "",
+    "jour": "dimanche",
+    "heure": "09:00",
+    "duree": "150",
+    "fuseau": "Africa/Lome"
+  },
   "reseaux": [
     {
       "nom": "Facebook",

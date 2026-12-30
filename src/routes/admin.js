@@ -1,6 +1,7 @@
 // Espace des responsables : membres, prières, messages, événements, prédications, textes.
 // Responsable : BACKEND. Cet espace est en français uniquement.
 const express = require('express');
+const config = require('../config');
 const { adresse } = require('../pages');
 const { validerProfil } = require('../services/profil');
 const comptes = require('../services/comptes');
@@ -149,7 +150,7 @@ function creerRoutesAdmin(base) {
     if (!membre) return next('router');
     if (!membre.courriel) return fiche(req, res, 400, { membre, erreurs: { courriel: 'Ajoutez d’abord une adresse courriel : elle sert à se connecter.' } });
     const jeton = await comptes.creerActivation(base, membre.id);
-    return fiche(req, res, 200, { membre, lien: `${req.protocol}://${req.get('host')}${adresse('activer', membre.langue)}?jeton=${jeton}` });
+    return fiche(req, res, 200, { membre, lien: `${config.enProduction ? 'https' : req.protocol}://${req.get('host')}${adresse('activer', membre.langue)}?jeton=${jeton}` });
   }));
 
   routeur.post('/membres/:id/supprimer', asynchrone(async (req, res, next) => {
