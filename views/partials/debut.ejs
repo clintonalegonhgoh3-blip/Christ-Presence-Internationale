@@ -10,7 +10,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title><%= titrePage %></title>
   <meta name="description" content="<%= descriptionPage %>">
-  <% if (privee) { %><meta name="robots" content="noindex"><% } %>
+  <%# Tant que les informations sont inventées, le site reste hors des moteurs de recherche. %>
+  <% if (privee || site.contenuProvisoire) { %><meta name="robots" content="noindex"><% } %>
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121428" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="<%= ressource('img/favicon.svg') %>" type="image/svg+xml">
@@ -24,6 +25,7 @@
   <% if (privee) { %><link rel="stylesheet" href="<%= ressource('css/espace.css') %>"><% } %>
   <script src="<%= ressource('js/menu.js') %>"></script>
   <% if (!statique) { %><script src="/js/application.js" defer></script><% } %>
+  <% if (site.direct && estRempli(site.direct.url)) { %><script src="<%= ressource('js/direct.js') %>" defer></script><% } %>
 </head>
 <body>
   <a class="lien-evitement" href="#contenu"><%= t('Aller au contenu') %></a>
@@ -63,5 +65,23 @@
       </nav>
     </div>
   </header>
+
+  <% if (site.direct && estRempli(site.direct.url)) { %>
+    <div class="direct-zone">
+      <div class="conteneur direct-zone__interieur">
+        <a class="direct" href="<%= site.direct.url %>" target="_blank" rel="noopener"
+           data-jour="<%= site.direct.jour %>" data-heure="<%= site.direct.heure %>"
+           data-duree="<%= site.direct.duree %>" data-fuseau="<%= site.direct.fuseau %>"
+           data-texte-direct="<%= t('En direct') %>" data-texte-attente="<%= t('Direct dans') %>" data-texte-jours="<%= t('j') %>">
+          <svg class="direct__icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M15 8.5V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-1.5l5 3v-11l-5 3z"/>
+          </svg>
+          <span class="direct__texte"><%= t('Culte en direct') %></span>
+          <span class="direct__compte"></span>
+          <span class="visuellement-cache"><%= t("(s'ouvre dans un nouvel onglet)") %></span>
+        </a>
+      </div>
+    </div>
+  <% } %>
 
   <main id="contenu" tabindex="-1">

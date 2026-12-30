@@ -5,3 +5,4 @@ coverage/
 data/
 .env
 .DS_Store
+.netlify/

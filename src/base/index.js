@@ -5,11 +5,12 @@
 // Les deux offrent les mêmes fonctions : requete(), executer(), transaction(), fermer().
 const fs = require('fs');
 const path = require('path');
+const config = require('../config');
 const { chargerContenu } = require('../services/contenu');
 
 function ouvrirPostgres(url) {
   const { Pool } = require('pg');
-  const pool = new Pool({ connectionString: url, max: 5 });
+  const pool = new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 30_000 });
   // Une connexion inactive coupée par l'hébergeur ne doit pas arrêter le serveur.
   pool.on('error', (erreur) => console.error('[base] connexion perdue :', erreur.message));
   const outils = (client) => ({
@@ -77,14 +78,28 @@ function versLigne(objet) {
   return ligne;
 }
 
-// Crée les tables, puis copie une seule fois les événements et prédications
+// Fichiers de structure, dans l'ordre. Netlify les applique lui-même avant chaque mise en
+// ligne ; ailleurs, c'est la fonction preparer() ci-dessous. Ne jamais modifier un
+// fichier déjà appliqué : en ajouter un nouveau, avec une date plus récente.
+const DOSSIER_MIGRATIONS = path.join(config.racine, 'netlify', 'database', 'migrations');
+
+async function appliquerMigrations(tx) {
+  await tx.executer('create table if not exists migrations_appliquees (nom text primary key)');
+  const faites = new Set((await tx.requete('select nom from migrations_appliquees')).map((l) => l.nom));
+  for (const nom of fs.readdirSync(DOSSIER_MIGRATIONS).sort()) {
+    if (faites.has(nom)) continue;
+    await tx.executer(fs.readFileSync(path.join(DOSSIER_MIGRATIONS, nom, 'migration.sql'), 'utf8'));
+    await tx.requete('insert into migrations_appliquees (nom) values ($1)', [nom]);
+  }
+}
+
+// Met la structure à jour, puis copie une seule fois les événements et prédications
 // provisoires de content/ pour que le site ne démarre pas vide.
-async function preparer(base) {
-  const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+async function preparer(base, { migrationsFaites }) {
   await base.transaction(async (tx) => {
     // Si deux serveurs démarrent en même temps, le second attend le premier.
     await tx.requete('select pg_advisory_xact_lock(7418529)');
-    await tx.executer(schema);
+    if (!migrationsFaites) await appliquerMigrations(tx);
     const [dejaFait] = await tx.requete("select 1 from reglages where cle = 'contenu_initial'");
     if (dejaFait) return;
     for (const evenement of chargerContenu('activites').evenements) {
@@ -98,10 +113,11 @@ async function preparer(base) {
 }
 
 // options.url : base PostgreSQL ; options.dossier : base embarquée enregistrée sur
-// le disque ; aucune option : base embarquée en mémoire (tests).
-async function ouvrirBase({ url, dossier } = {}) {
+// le disque ; aucun des deux : base embarquée en mémoire (tests).
+// options.migrationsFaites : l'hébergeur a déjà appliqué les migrations.
+async function ouvrirBase({ url, dossier, migrationsFaites = false } = {}) {
   const base = url ? ouvrirPostgres(url) : ouvrirPglite(dossier);
-  await preparer(base);
+  await preparer(base, { migrationsFaites });
   return base;
 }
 

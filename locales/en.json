@@ -154,5 +154,10 @@
   "Vous êtes le seul responsable. Nommez-en un autre avant de supprimer votre compte.": "You are the only church leader with access. Appoint another before deleting your account.",
   "Une erreur est survenue sur le serveur. Réessayez plus tard.": "Something went wrong on the server. Try again later.",
   "Cette demande n’a pas pu être lue.": "This request could not be read.",
-  "Cette demande vient d’un autre site.": "This request came from another site."
+  "Cette demande vient d’un autre site.": "This request came from another site.",
+  "Culte en direct": "Live service",
+  "En direct": "Live now",
+  "Direct dans": "Live in",
+  "j": "d",
+  "(s'ouvre dans un nouvel onglet)": "(opens in a new tab)"
 }

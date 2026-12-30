@@ -1,6 +1,5 @@
--- Structure de la base de données (PostgreSQL).
--- Ce fichier est rejoué à chaque démarrage : chaque instruction doit pouvoir
--- être exécutée plusieurs fois sans rien casser (« if not exists »).
+-- Structure initiale de la base de données (PostgreSQL). Ne plus modifier ce fichier :
+-- tout changement se fait dans une nouvelle migration (voir src/base/index.js).
 
 create table if not exists reglages (
   cle text primary key,

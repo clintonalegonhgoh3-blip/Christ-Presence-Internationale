@@ -110,6 +110,25 @@ async function membreDActivation(base, jeton) {
   return membre || null;
 }
 
+// Sur un hébergeur sans terminal : le code secret PREMIER_ACCES ouvre /activer?jeton=…
+// tant qu'aucun responsable n'a choisi de mot de passe. Ensuite, il ne sert plus à rien.
+async function ouvrirPremierAcces(base, code) {
+  await base.transaction(async (tx) => {
+    await tx.requete('select pg_advisory_xact_lock(7418530)');
+    const [actif] = await tx.requete("select 1 from membres where role = 'responsable' and mot_de_passe is not null");
+    if (actif) return;
+    const [membre] = await tx.requete(
+      `insert into membres (nom, courriel, role, statut) values ('Premier responsable', 'responsable@eglise.example', 'responsable', 'confirme')
+       on conflict (courriel) do update set role = 'responsable' returning id`
+    );
+    await tx.requete('delete from activations where membre_id = $1', [membre.id]);
+    await tx.requete(
+      "insert into activations (empreinte, membre_id, expire_le) values ($1, $2, now() + make_interval(days => $3::int))",
+      [empreinteDe(code), membre.id, JOURS_ACTIVATION]
+    );
+  });
+}
+
 // Exécute une action qui retire peut-être un responsable, et l'annule s'il n'en
 // resterait aucun capable de se connecter. Renvoie faux si elle a été annulée.
 async function enGardantUnResponsable(base, action) {
@@ -138,5 +157,5 @@ const supprimerMembre = (base, id) =>
 module.exports = {
   JOURS_SESSION, erreurMotDePasse, normaliserCourriel, correspond, trouverMembre, trouverParCourriel, creerMembre,
   verifierConnexion, changerMotDePasse, ouvrirSession, membreDeSession, fermerSession,
-  creerActivation, membreDActivation, enGardantUnResponsable, supprimerMembre,
+  creerActivation, membreDActivation, ouvrirPremierAcces, enGardantUnResponsable, supprimerMembre,
 };

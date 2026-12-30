@@ -25,6 +25,7 @@ const LIBELLES = {
   adresse: 'Adresse', rue: 'Rue', codePostal: 'Boîte postale', ville: 'Ville', complement: "Précision pour trouver l'entrée",
   telephone: 'Téléphone', courriel: 'Adresse courriel', carte: 'Carte', urlIntegration: 'Lien de la carte OpenStreetMap',
   lienItineraire: "Lien de l'itinéraire", cultePrincipal: 'Culte principal', jour: 'Jour', heure: 'Heure', reseaux: 'Réseaux sociaux',
+  direct: 'Culte en direct', duree: 'Durée en minutes', fuseau: 'Fuseau horaire',
   url: 'Lien', hero: "Haut de la page d'accueil", surtitre: 'Petit titre', titre: 'Titre', texte: 'Texte', verset: 'Verset',
   reference: 'Référence', presentation: 'Présentation', paragraphes: 'Paragraphes', premiereVisite: 'Première visite',
   introduction: 'Introduction', etapes: 'Étapes', appelContact: 'Invitation à écrire', histoire: 'Histoire', vision: 'Vision',
