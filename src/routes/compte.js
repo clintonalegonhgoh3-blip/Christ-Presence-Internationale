@@ -8,18 +8,20 @@ const journal = require('../services/journal');
 const { limiteDepassee } = require('../services/entretien');
 const { asynchrone, texteDe } = require('./outils');
 const { creerFormulaire, essayerConnexion } = require('./connexion');
+const { ajouterOubli } = require('./oubli');
 const { ajouterEspace } = require('./espace');
 const { TROP_D_ESSAIS, connecter, deconnecter, chargerMembre, exigerMembre } = require('./session');
 
-function creerRoutesCompte(base, { limiteConnexions }) {
+function creerRoutesCompte(base, reglages) {
+  const { limiteConnexions, courriel } = reglages;
   const routeur = express.Router();
-  routeur.use(['/connexion', '/inscription', '/activer', '/mon-espace', '/deconnexion'], chargerMembre(base, 'membre'));
+  routeur.use(['/connexion', '/inscription', '/mot-de-passe-oublie', '/activer', '/mon-espace', '/deconnexion'], chargerMembre(base, 'membre'));
 
   const formulaire = creerFormulaire(base);
   // Après la connexion, on arrive sur l'accueil du site, avec un mot de bienvenue.
   const accueillir = (req, res, raison) => res.redirect(303, `${adresse('accueil', req.langue)}?bienvenue=${raison}`);
   const montrerConnexion = (req, res, statut, extra) =>
-    formulaire(req, res, statut, 'connexion', 'connexion', { responsables: false, action: adresse('connexion', req.langue), ...extra });
+    formulaire(req, res, statut, 'connexion', 'connexion', { responsables: false, courrielActif: courriel.actif, action: adresse('connexion', req.langue), ...extra });
 
   // --- Connexion (membres seulement ; responsables : voir acces.js) ---
   routeur.get('/connexion', asynchrone((req, res) => {
@@ -64,6 +66,8 @@ function creerRoutesCompte(base, { limiteConnexions }) {
     await connecter(base, res, membre);
     return accueillir(req, res, 'inscription');
   }));
+
+  ajouterOubli(routeur, base, reglages);
 
   // --- Lien reçu d'un responsable pour choisir un mot de passe ---
   const montrerActivation = async (req, res, statut, erreurs) => {

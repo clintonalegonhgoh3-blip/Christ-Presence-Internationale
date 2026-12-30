@@ -30,6 +30,15 @@ module.exports = {
   heuresSession: 24,
   // Temps laissé pour donner le code à 6 chiffres après le mot de passe.
   minutesCode: 30,
+  // Envoi de courriels (mot de passe oublié). L'adresse du site vient d'un réglage, jamais de
+  // la demande du visiteur : personne ne peut faire partir un lien vers un autre site.
+  courriel: {
+    cle: process.env.BREVO_CLE || '',
+    expediteur: process.env.COURRIEL_EXPEDITEUR || '',
+    site: (process.env.ADRESSE_SITE || '').replace(/\/$/, ''),
+  },
+  // Durée minimale de la réponse, pour ne pas révéler si une adresse a un compte.
+  delaiOubli: 2500,
   // Durée de conservation des messages, des demandes de prière et du journal. Si vous la changez,
   // corrigez aussi la page Mentions légales.
   conservationMois: 12,

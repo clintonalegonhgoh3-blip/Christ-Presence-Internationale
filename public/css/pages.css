@@ -525,3 +525,10 @@
 .bienvenue {
   padding-block: var(--e-4);
 }
+
+/* Inutile dans l'application déjà installée. */
+@media (display-mode: standalone) {
+  .bloc-installation {
+    display: none;
+  }
+}

@@ -41,7 +41,8 @@ Chaque problème trouvé devient une *issue* GitHub avec : la page, l'appareil, 
 - [ ] Une demande de prière anonyme arrive dans Prières (espace des responsables) et n'apparaît nulle part ailleurs.
 - [ ] Page Dons : envoyer un petit montant à chaque numéro et vérifier que le nom du titulaire est le bon, **avant** l'ouverture au public.
 - [ ] Créer un compte, le confirmer depuis Membres, puis le supprimer depuis « Mon espace ».
-- [ ] Mot de passe oublié : le lien créé par un responsable fonctionne une seule fois.
+- [ ] Mot de passe oublié : le courriel arrive (regarder aussi les indésirables, sur Gmail et Yahoo) et son lien fonctionne une seule fois.
+- [ ] Le lien créé par un responsable fonctionne une seule fois.
 - [ ] En ligne, `/admin` affiche « Page introuvable ». Un responsable est refusé sur `/connexion`, et un simple membre à l'adresse secrète.
 - [ ] Après sa connexion, un membre arrive sur l'accueil.
 - [ ] Un responsable installe son code à 6 chiffres sur un vrai téléphone, puis se connecte avec un code de secours.

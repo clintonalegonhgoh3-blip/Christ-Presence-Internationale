@@ -44,6 +44,11 @@ describe('pages du site', () => {
     expect(text).toContain('href="/horaires-activites"');
   });
 
+  test('l’accueil propose d’installer l’application', async () => {
+    expect((await request(app).get('/')).text).toMatch(/bloc-installation[\s\S]*href="\/installer"/);
+    expect((await request(app).get('/en')).text).toMatch(/bloc-installation[\s\S]*href="\/en\/install"/);
+  });
+
   test('la page contact contient le formulaire avec nom, courriel et message', async () => {
     const { text } = await request(app).get('/contact');
     expect(text).toContain('data-formulaire-contact');

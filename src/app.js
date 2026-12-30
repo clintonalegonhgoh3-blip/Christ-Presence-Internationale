@@ -7,6 +7,7 @@ const helmet = require('helmet');
 const config = require('./config');
 const { PAGES, cheminDepuisAnglais } = require('./pages');
 const { traducteur } = require('./langue');
+const { creerCourriel } = require('./services/courriel');
 const { afficher, memeOrigine } = require('./routes/outils');
 const { creerRoutesPages } = require('./routes/pages');
 const { creerRoutesFormulaires } = require('./routes/formulaires');
@@ -28,6 +29,8 @@ function creerApp(options) {
     limiteConnexions: options.limiteConnexions || config.limiteConnexions,
   };
   verifierAdresseAdmin();
+  reglages.courriel = options.courriel || creerCourriel();
+  reglages.delaiOubli = options.delaiOubli ?? config.delaiOubli;
   const app = express();
 
   app.set('view engine', 'ejs');

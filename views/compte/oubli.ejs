@@ -1,0 +1,19 @@
+<%- include('../partials/debut') %>
+<%- include('../partials/en-tete-page', { titre: t('Mot de passe oublié'), introduction: '' }) %>
+<div class="section">
+  <div class="conteneur etroit">
+    <% if (envoye) { %>
+      <p class="alerte alerte--succes" role="status"><%= t('Si un compte de membre existe avec cette adresse, un courriel vient de partir. Ouvrez le lien qu’il contient dans l’heure.') %></p>
+      <p><%= t('Rien reçu après quelques minutes ? Regardez dans les courriels indésirables, ou demandez à un responsable de l’église.') %></p>
+      <p><a href="<%= lien('connexion') %>"><%= t('Retour à la connexion') %></a></p>
+    <% } else { %>
+      <form class="formulaire panneau" method="post" action="<%= lien('oubli') %>">
+        <% if (formulaire.erreurs.general) { %><p class="alerte alerte--erreur" role="alert"><%= formulaire.erreurs.general %></p><% } %>
+        <p><%= t('Saisissez l’adresse de votre compte. Vous recevrez un lien pour choisir un nouveau mot de passe.') %></p>
+        <%- include('../partials/champ', { nom: 'courriel', libelle: t('Adresse courriel'), type: 'email', autocomplete: 'username', max: 254, obligatoire: true, valeur: formulaire.valeurs.courriel, erreur: formulaire.erreurs.courriel }) %>
+        <button class="bouton bouton--principal bouton--large" type="submit"><%= t('Recevoir le lien') %></button>
+      </form>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/fin') %>

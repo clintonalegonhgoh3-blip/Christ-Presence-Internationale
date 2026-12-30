@@ -9,7 +9,11 @@
       <button class="bouton bouton--principal bouton--large" type="submit"><%= t('Se connecter') %></button>
     </form>
     <% if (!responsables) { %><p><%= t('Pas encore de compte ?') %> <a href="<%= lien('inscription') %>"><%= t('Créer un compte') %></a></p><% } %>
-    <p><%= t("Mot de passe oublié ? Demandez à un responsable de l'église : il vous enverra un lien pour en choisir un nouveau.") %></p>
+    <% if (!responsables && courrielActif) { %>
+      <p><a href="<%= lien('oubli') %>"><%= t('Mot de passe oublié ?') %></a></p>
+    <% } else { %>
+      <p><%= t("Mot de passe oublié ? Demandez à un responsable de l'église : il vous enverra un lien pour en choisir un nouveau.") %></p>
+    <% } %>
   </div>
 </div>
 <%- include('../partials/fin') %>

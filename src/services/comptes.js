@@ -153,13 +153,14 @@ const fermerSession = (base, jeton) => base.requete('delete from sessions where 
 
 // Lien à usage unique pour choisir un mot de passe : première connexion d'une
 // personne ajoutée par un responsable, ou mot de passe oublié.
-async function creerActivation(base, membreId) {
+// minutes : lien court envoyé par courriel ; il laisse vivre un lien donné par un responsable.
+async function creerActivation(base, membreId, { minutes } = {}) {
   const jeton = nouveauJeton();
   await base.transaction(async (tx) => {
-    await tx.requete('delete from activations where membre_id = $1', [membreId]);
+    if (!minutes) await tx.requete('delete from activations where membre_id = $1', [membreId]);
     await tx.requete(
-      'insert into activations (empreinte, membre_id, expire_le) values ($1, $2, now() + make_interval(days => $3::int))',
-      [empreinteDe(jeton), membreId, JOURS_ACTIVATION]
+      'insert into activations (empreinte, membre_id, expire_le) values ($1, $2, now() + make_interval(mins => $3::int))',
+      [empreinteDe(jeton), membreId, minutes || JOURS_ACTIVATION * 24 * 60]
     );
   });
   return jeton;
