@@ -4,6 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  # Sans les outils de test : tout node_modules part en ligne (voir includedFiles).
+  NPM_FLAGS = "--omit=dev"
 
 [server]
-  includedFiles = ["views/**", "content/**", "locales/**", "shared/**", "src/**"]
+  includedFiles = ["views/**", "content/**", "locales/**", "shared/**", "src/**", "node_modules/**", "package.json"]
