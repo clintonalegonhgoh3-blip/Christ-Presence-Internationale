@@ -18,6 +18,7 @@ afterAll(() => base.fermer());
 
 const lire = (chemin, c = cookie) => request(app).get(chemin).set('Cookie', c);
 const envoyer = (chemin, donnees = {}, c = cookie) => request(app).post(chemin).type('form').set('Cookie', c).send(donnees);
+const CONFIRMER = { mot_de_passe_actuel: MOT_DE_PASSE };
 const priere = { sujet: 'Pour ma famille', nom: '', contact: '', accord: 'oui' };
 
 // Remplit le formulaire de textes comme le ferait un navigateur.
@@ -26,19 +27,21 @@ async function formulaireTextes(nom) {
   return { version: /name="version" value="([^"]+)"/.exec(text)[1] };
 }
 
-const ECRANS = ['', '/prieres', '/messages', '/membres', '/membres/nouveau', '/evenements', '/evenements/nouveau', '/predications', '/predications/nouveau', '/textes', ...Object.keys(RUBRIQUES).map((r) => `/textes/${r}`)];
+const ECRANS = ['', '/prieres', '/messages', '/membres', '/membres/nouveau', '/evenements', '/evenements/nouveau', '/predications', '/predications/nouveau', '/textes', '/journal', '/compte', ...Object.keys(RUBRIQUES).map((r) => `/textes/${r}`)];
 
 test.each(ECRANS)('/admin%s : visible par un responsable, refusé aux autres', async (chemin) => {
   await lire(`/admin${chemin}`).expect(200).expect('cache-control', 'no-store');
-  await lire(`/admin${chemin}`, '').expect(303).expect('location', '/connexion');
+  await lire(`/admin${chemin}`, '').expect(303).expect('location', '/admin/connexion');
   const simple = await connecte(base);
-  await lire(`/admin${chemin}`, simple.cookie).expect(403);
+  await lire(`/admin${chemin}`, simple.cookie).expect(303).expect('location', '/admin/connexion');
+  // Même un jeton de membre glissé dans le cookie des responsables n'ouvre rien.
+  await lire(`/admin${chemin}`, simple.cookie.replace('cpi_session', 'cpi_responsable')).expect(303).expect('location', '/admin/connexion');
 });
 
 test('un simple membre ne peut rien modifier', async () => {
   const simple = await connecte(base);
-  await envoyer(`/admin/membres/${simple.membre.id}`, { nom: 'Awa', role: 'responsable' }, simple.cookie).expect(403);
-  await envoyer(`/admin/membres/${chef.id}/lien`, {}, simple.cookie).expect(403);
+  await envoyer(`/admin/membres/${simple.membre.id}`, { nom: 'Awa', role: 'responsable' }, simple.cookie).expect(303);
+  await envoyer(`/admin/membres/${chef.id}/lien`, {}, simple.cookie).expect(303);
   expect((await comptes.trouverMembre(base, simple.membre.id)).role).toBe('membre');
 });
 
@@ -89,15 +92,15 @@ test('un responsable ajoute un membre et lui crée un lien de connexion', async 
   const id = reponse.headers.location.split('/').pop().split('?')[0];
   expect((await lire('/admin/membres?q=yao')).text).toContain('Yao Test');
   expect((await lire('/admin/membres?q=%25')).text).not.toContain('Yao Test');
-  const { text } = await envoyer(`/admin/membres/${id}/lien`).expect(200);
+  const { text } = await envoyer(`/admin/membres/${id}/lien`, CONFIRMER).expect(200);
   const jeton = /activer\?jeton=([\w-]+)/.exec(text)[1];
   await request(app).post('/activer').type('form').send({ jeton, mot_de_passe: MOT_DE_PASSE }).expect(303);
   await request(app).post('/connexion').type('form').send({ courriel: 'yao@exemple.com', mot_de_passe: MOT_DE_PASSE }).expect(303);
 });
 
 test('il reste toujours au moins un responsable', async () => {
-  await envoyer(`/admin/membres/${chef.id}`, { nom: chef.nom, courriel: chef.courriel, role: 'membre' }).expect(400);
-  await envoyer(`/admin/membres/${chef.id}/supprimer`).expect(400);
+  await envoyer(`/admin/membres/${chef.id}`, { nom: chef.nom, courriel: chef.courriel, role: 'membre', ...CONFIRMER }).expect(400);
+  await envoyer(`/admin/membres/${chef.id}/supprimer`, CONFIRMER).expect(400);
   expect((await comptes.trouverMembre(base, chef.id)).role).toBe('responsable');
 });
 
@@ -121,9 +124,9 @@ test('on ajoute et on retire un moyen de don, et un vrai numéro devient visible
   let { version } = await formulaireTextes('dons');
   await envoyer('/admin/textes/dons', { version, action: 'ajouter:moyens' }).expect(303);
   ({ version } = await formulaireTextes('dons'));
-  await envoyer('/admin/textes/dons', { version, 'moyens.2.nom': 'Autre', action: 'retirer:moyens.0' }).expect(303);
+  await envoyer('/admin/textes/dons', { version, 'moyens.2.nom': 'Autre', action: 'retirer:moyens.0', ...CONFIRMER }).expect(303);
   ({ version } = await formulaireTextes('dons'));
-  await envoyer('/admin/textes/dons', { version, 'moyens.0.numero': '+228 12 34 56 78', 'moyens.1.numero': '+228 12 34 56 79' }).expect(303);
+  await envoyer('/admin/textes/dons', { version, 'moyens.0.numero': '+228 12 34 56 78', 'moyens.1.numero': '+228 12 34 56 79', ...CONFIRMER }).expect(303);
   const { text } = await request(app).get('/dons');
   expect(text).toContain('data-copier="+22812345678"');
   expect(text).toContain('Autre');
@@ -165,7 +168,7 @@ test('le premier accès responsable ne se rouvre pas une fois utilisé', async (
   await base.executer('delete from membres');
   await ouvrirPremierAcces(base, 'code-secret-de-test');
   await ouvrirPremierAcces(base, 'code-secret-de-test');
-  await request(app).post('/activer').type('form').send({ jeton: 'code-secret-de-test', mot_de_passe: MOT_DE_PASSE }).expect(303).expect('location', '/admin');
+  await request(app).post('/activer').type('form').send({ jeton: 'code-secret-de-test', mot_de_passe: MOT_DE_PASSE }).expect(303).expect('location', '/admin/code');
   await ouvrirPremierAcces(base, 'code-secret-de-test');
   await request(app).get('/activer?jeton=code-secret-de-test').expect(404);
 });

@@ -1,15 +1,19 @@
 <%- include('../partials/debut') %>
-<%- include('../partials/en-tete-page', { titre: t('Connexion'), introduction: t("Pour les membres et les responsables. Le reste du site est ouvert à tous, sans compte.") }) %>
+<%- include('../partials/en-tete-page', { titre: responsables ? t('Espace des responsables') : t('Connexion'), introduction: responsables ? '' : t("Pour les membres de l'église. Le reste du site est ouvert à tous, sans compte.") }) %>
 <div class="section">
   <div class="conteneur etroit">
-    <form class="formulaire panneau" method="post" action="<%= lien('connexion') %>">
+    <form class="formulaire panneau" method="post" action="<%= action %>">
       <% if (formulaire.erreurs.general) { %><p class="alerte alerte--erreur" role="alert"><%= formulaire.erreurs.general %></p><% } %>
       <%- include('../partials/champ', { nom: 'courriel', libelle: t('Adresse courriel'), type: 'email', autocomplete: 'username', obligatoire: true, valeur: formulaire.valeurs.courriel }) %>
       <%- include('../partials/champ', { nom: 'mot_de_passe', libelle: t('Mot de passe'), type: 'password', autocomplete: 'current-password', obligatoire: true }) %>
       <button class="bouton bouton--principal bouton--large" type="submit"><%= t('Se connecter') %></button>
     </form>
-    <p><%= t('Pas encore de compte ?') %> <a href="<%= lien('inscription') %>"><%= t('Créer un compte') %></a></p>
-    <p><%= t("Mot de passe oublié ? Demandez à un responsable de l'église : il vous enverra un lien pour en choisir un nouveau.") %></p>
+    <% if (!responsables) { %><p><%= t('Pas encore de compte ?') %> <a href="<%= lien('inscription') %>"><%= t('Créer un compte') %></a></p><% } %>
+    <% if (!responsables && courrielActif) { %>
+      <p><a href="<%= lien('oubli') %>"><%= t('Mot de passe oublié ?') %></a></p>
+    <% } else { %>
+      <p><%= t("Mot de passe oublié ? Demandez à un responsable de l'église : il vous enverra un lien pour en choisir un nouveau.") %></p>
+    <% } %>
   </div>
 </div>
 <%- include('../partials/fin') %>

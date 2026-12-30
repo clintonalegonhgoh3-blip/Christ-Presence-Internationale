@@ -1,5 +1,8 @@
-<%# Suppression en deux temps, sans JavaScript. Paramètre : action. %>
-<details class="suppression">
+<%# Suppression en deux temps, sans JavaScript. Paramètre : action ; facultatifs : motDePasse, erreur. %>
+<details class="suppression"<% if (locals.erreur) { %> open<% } %>>
   <summary>Supprimer</summary>
-  <form method="post" action="<%= action %>"><button class="bouton bouton--danger" type="submit">Confirmer la suppression</button></form>
+  <form method="post" action="<%= action %>">
+    <% if (locals.motDePasse) { %><%- include('mot-de-passe', { prefixe: 'suppression-', erreur: locals.erreur }) %><% } %>
+    <button class="bouton bouton--danger" type="submit">Confirmer la suppression</button>
+  </form>
 </details>

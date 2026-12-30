@@ -1,6 +1,15 @@
 <%# Page d'accueil. Responsable : FRONTEND 1 %>
 <%- include('partials/debut') %>
 
+<% if (locals.bienvenue) { %>
+  <div class="conteneur bienvenue">
+    <p class="alerte alerte--succes" role="status">
+      <%= bienvenue === 'inscription' ? t('Votre inscription est enregistrée. Un responsable doit encore la confirmer.') : t('Vous êtes connecté.') %>
+      <a href="<%= lien('espace') %>"><%= t('Voir mon profil') %></a>
+    </p>
+  </div>
+<% } %>
+
 <section class="hero" aria-labelledby="hero-titre">
   <div class="conteneur hero__grille">
     <div class="hero__texte">
@@ -95,6 +104,19 @@
     <div class="groupe-boutons">
       <a class="bouton bouton--principal" href="<%= lien('contact') %>#formulaire"><%= t('Nous contacter') %></a>
       <a class="bouton bouton--contour" href="<%= lien('contact') %>#visite"><%= t('Comment venir ?') %></a>
+    </div>
+  </div>
+</section>
+
+<section class="section bloc-installation" aria-labelledby="installation-titre">
+  <div class="conteneur appel__interieur">
+    <div class="appel__texte">
+      <h2 class="appel__titre" id="installation-titre"><%= t("Installez l'application") %></h2>
+      <p><%= t("Gardez l'église sur l'écran d'accueil de votre téléphone, iPhone ou Android. C'est gratuit et cela prend moins d'une minute.") %></p>
+    </div>
+    <div class="groupe-boutons">
+      <span data-installation hidden><button class="bouton bouton--principal" type="button" data-installer><%= t('Installer maintenant') %></button></span>
+      <a class="bouton bouton--contour" href="<%= lien('installer') %>"><%= t("Voir comment l'installer") %></a>
     </div>
   </div>
 </section>

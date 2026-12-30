@@ -6,6 +6,9 @@ const path = require('path');
 const racine = path.join(__dirname, '..');
 
 module.exports = {
+  // Adresse de l'espace des responsables. En ligne elle est secrète (variable ADRESSE_ADMIN),
+  // car ce code est public. Sur un ordinateur : /admin.
+  adresseAdmin: `/${process.env.ADRESSE_ADMIN || 'admin'}`,
   port: Number(process.env.PORT) || 3000,
   enProduction: process.env.NODE_ENV === 'production',
   racine,
@@ -22,7 +25,21 @@ module.exports = {
   limiteMessages: Number(process.env.LIMITE_MESSAGES) || 5,
   limiteConnexions: Number(process.env.LIMITE_CONNEXIONS) || 10,
   fenetreLimiteMinutes: 15,
-  // Durée de conservation des messages et des demandes de prière. Si vous la changez,
+  // Un responsable est déconnecté après 2 heures sans activité, et au plus tard après 24 heures.
+  heuresInactivite: 2,
+  heuresSession: 24,
+  // Temps laissé pour donner le code à 6 chiffres après le mot de passe.
+  minutesCode: 30,
+  // Envoi de courriels (mot de passe oublié). L'adresse du site vient d'un réglage, jamais de
+  // la demande du visiteur : personne ne peut faire partir un lien vers un autre site.
+  courriel: {
+    cle: process.env.BREVO_CLE || '',
+    expediteur: process.env.COURRIEL_EXPEDITEUR || '',
+    site: (process.env.ADRESSE_SITE || '').replace(/\/$/, ''),
+  },
+  // Durée minimale de la réponse, pour ne pas révéler si une adresse a un compte.
+  delaiOubli: 2500,
+  // Durée de conservation des messages, des demandes de prière et du journal. Si vous la changez,
   // corrigez aussi la page Mentions légales.
   conservationMois: 12,
 };

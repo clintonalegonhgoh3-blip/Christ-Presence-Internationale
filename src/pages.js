@@ -1,3 +1,5 @@
+const { adresseAdmin } = require('./config');
+
 // Liste unique des pages du site.
 // Utilisée par les routes Express, le menu, le pied de page et l'export statique.
 // Pour ajouter une page : ajoutez une entrée ici, une vue dans views/, un fichier
@@ -20,9 +22,12 @@ const PAGES = [
 const PAGES_PRIVEES = [
   { id: 'connexion', chemin: '/connexion', cheminEn: '/sign-in', titre: 'Connexion' },
   { id: 'inscription', chemin: '/inscription', cheminEn: '/sign-up', titre: 'Créer un compte' },
+  { id: 'oubli', chemin: '/mot-de-passe-oublie', cheminEn: '/forgot-password', titre: 'Mot de passe oublié' },
   { id: 'activer', chemin: '/activer', cheminEn: '/activate', titre: 'Choisir un mot de passe' },
   { id: 'espace', chemin: '/mon-espace', cheminEn: '/my-account', titre: 'Mon espace' },
-  { id: 'admin', chemin: '/admin', cheminEn: '/admin', titre: 'Espace des responsables' },
+  { id: 'admin', chemin: adresseAdmin, cheminEn: adresseAdmin, titre: 'Espace des responsables' },
+  // En français seulement, à l'adresse secrète.
+  ...['connexion', 'code', 'compte'].map((nom) => ({ id: `admin-${nom}`, chemin: `${adresseAdmin}/${nom}`, cheminEn: `${adresseAdmin}/${nom}`, titre: 'Espace des responsables' })),
 ];
 
 const TOUTES = [...PAGES, ...PAGES_PRIVEES];

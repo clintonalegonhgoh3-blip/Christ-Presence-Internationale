@@ -2,7 +2,9 @@
 // Responsable : BACKEND.
 const crypto = require('crypto');
 const { promisify } = require('util');
+const config = require('../config');
 const { inserer } = require('../base');
+const codes = require('./code');
 
 const scrypt = promisify(crypto.scrypt);
 const REGLAGES_SCRYPT = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
@@ -68,35 +70,97 @@ async function changerMotDePasse(base, membreId, motDePasse) {
   });
 }
 
-async function ouvrirSession(base, membreId) {
+// codeValide : faux tant qu'un responsable n'a pas donné son code à 6 chiffres.
+async function ouvrirSession(base, membreId, { codeValide = false } = {}) {
   const jeton = nouveauJeton();
   await base.requete(
-    'insert into sessions (empreinte, membre_id, expire_le) values ($1, $2, now() + make_interval(days => $3::int))',
-    [empreinteDe(jeton), membreId, JOURS_SESSION]
+    'insert into sessions (empreinte, membre_id, expire_le, code_valide) values ($1, $2, now() + make_interval(days => $3::int), $4)',
+    [empreinteDe(jeton), membreId, JOURS_SESSION, codeValide]
   );
   return jeton;
 }
 
 async function membreDeSession(base, jeton) {
   if (!jeton) return null;
+  // Un responsable a des délais plus courts. Ils dépendent de son rôle actuel : un membre
+  // nommé responsable doit donc se reconnecter et installer son code.
   const [membre] = await base.requete(
-    'select m.* from sessions s join membres m on m.id = s.membre_id where s.empreinte = $1 and s.expire_le > now()',
-    [empreinteDe(jeton)]
+    `select m.*, s.code_valide, s.code_propose, s.vu_le < now() - interval '1 minute' as a_marquer
+     from sessions s join membres m on m.id = s.membre_id
+     where s.empreinte = $1 and s.expire_le > now() and (m.role <> 'responsable'
+       or (s.code_valide and s.vu_le > now() - make_interval(hours => $2::int) and s.cree_le > now() - make_interval(hours => $3::int))
+       or (not s.code_valide and s.cree_le > now() - make_interval(mins => $4::int)))`,
+    [empreinteDe(jeton), config.heuresInactivite, config.heuresSession, config.minutesCode]
   );
-  return membre || null;
+  if (!membre) return null;
+  if (membre.a_marquer) await base.requete('update sessions set vu_le = now() where empreinte = $1', [empreinteDe(jeton)]);
+  return membre;
+}
+
+// --- Code à 6 chiffres ---
+// La clé proposée est liée à la connexion en cours : une autre personne ne peut pas l'avoir vue avant.
+async function proposerCle(base, jeton) {
+  const [ligne] = await base.requete(
+    'update sessions set code_propose = coalesce(code_propose, $2) where empreinte = $1 returning code_propose',
+    [empreinteDe(jeton), codes.nouvelleCle()]
+  );
+  return ligne.code_propose;
+}
+
+// Enregistre la clé si le code saisi est juste. Renvoie les codes de secours, ou null.
+async function installerCode(base, membre, saisie) {
+  const pas = membre.code_propose && codes.verifierCode(membre.code_propose, saisie);
+  if (!pas) return null;
+  const secours = codes.nouveauxSecours();
+  return base.transaction(async (tx) => {
+    const [fait] = await tx.requete(
+      'update membres set code_secret = $2, code_dernier_pas = $3 where id = $1 and code_secret is null returning id',
+      [membre.id, membre.code_propose, pas]
+    );
+    if (!fait) return null;
+    await tx.requete('delete from codes_secours where membre_id = $1', [membre.id]);
+    for (const code of secours) {
+      await tx.requete('insert into codes_secours (membre_id, empreinte) values ($1, $2)', [membre.id, empreinteDe(codes.nettoyer(code))]);
+    }
+    return secours;
+  });
+}
+
+// Renvoie 'code', 'secours' ou null. Un même code n'est jamais accepté deux fois.
+async function verifierSecondFacteur(base, membre, saisie) {
+  const propre = codes.nettoyer(saisie);
+  const pas = codes.verifierCode(membre.code_secret, propre);
+  if (pas) {
+    const [accepte] = await base.requete(
+      'update membres set code_dernier_pas = $2 where id = $1 and code_secret = $3 and code_dernier_pas < $2 returning id',
+      [membre.id, pas, membre.code_secret]);
+    return accepte ? 'code' : null;
+  }
+  const [utilise] = await base.requete('delete from codes_secours where membre_id = $1 and empreinte = $2 returning empreinte', [membre.id, empreinteDe(propre)]);
+  return utilise ? 'secours' : null;
+}
+
+// Téléphone perdu ou changé : la prochaine connexion installera un nouveau code.
+async function oublierCode(base, membreId) {
+  await base.transaction(async (tx) => {
+    await tx.requete('update membres set code_secret = null, code_dernier_pas = 0 where id = $1', [membreId]);
+    await tx.requete('delete from codes_secours where membre_id = $1', [membreId]);
+    await tx.requete('delete from sessions where membre_id = $1', [membreId]);
+  });
 }
 
 const fermerSession = (base, jeton) => base.requete('delete from sessions where empreinte = $1', [empreinteDe(jeton)]);
 
 // Lien à usage unique pour choisir un mot de passe : première connexion d'une
 // personne ajoutée par un responsable, ou mot de passe oublié.
-async function creerActivation(base, membreId) {
+// minutes : lien court envoyé par courriel ; il laisse vivre un lien donné par un responsable.
+async function creerActivation(base, membreId, { minutes } = {}) {
   const jeton = nouveauJeton();
   await base.transaction(async (tx) => {
-    await tx.requete('delete from activations where membre_id = $1', [membreId]);
+    if (!minutes) await tx.requete('delete from activations where membre_id = $1', [membreId]);
     await tx.requete(
-      'insert into activations (empreinte, membre_id, expire_le) values ($1, $2, now() + make_interval(days => $3::int))',
-      [empreinteDe(jeton), membreId, JOURS_ACTIVATION]
+      'insert into activations (empreinte, membre_id, expire_le) values ($1, $2, now() + make_interval(mins => $3::int))',
+      [empreinteDe(jeton), membreId, minutes || JOURS_ACTIVATION * 24 * 60]
     );
   });
   return jeton;
@@ -112,14 +176,23 @@ async function membreDActivation(base, jeton) {
 
 // Sur un hébergeur sans terminal : le code secret PREMIER_ACCES ouvre /activer?jeton=…
 // tant qu'aucun responsable n'a choisi de mot de passe. Ensuite, il ne sert plus à rien.
-async function ouvrirPremierAcces(base, code) {
+// « adresse » (PREMIERE_ADRESSE) remplace l'adresse d'exemple, connue de tous car ce code est public.
+const ADRESSE_EXEMPLE = 'responsable@eglise.example';
+
+async function ouvrirPremierAcces(base, code, adresse = '') {
   await base.transaction(async (tx) => {
     await tx.requete('select pg_advisory_xact_lock(7418530)');
+    if (adresse) {
+      await tx.requete(
+        `update membres set courriel = $1 where courriel = $2 and role = 'responsable'
+         and not exists (select 1 from membres where courriel = $1)`, [normaliserCourriel(adresse), ADRESSE_EXEMPLE]);
+    }
     const [actif] = await tx.requete("select 1 from membres where role = 'responsable' and mot_de_passe is not null");
     if (actif) return;
-    const [membre] = await tx.requete(
-      `insert into membres (nom, courriel, role, statut) values ('Premier responsable', 'responsable@eglise.example', 'responsable', 'confirme')
-       on conflict (courriel) do update set role = 'responsable' returning id`
+    const [invite] = await tx.requete("select id from membres where role = 'responsable' limit 1");
+    const [membre] = invite ? [invite] : await tx.requete(
+      `insert into membres (nom, courriel, role, statut) values ('Premier responsable', $1, 'responsable', 'confirme')
+       on conflict (courriel) do update set role = 'responsable', mot_de_passe = null returning id`, [ADRESSE_EXEMPLE]
     );
     await tx.requete('delete from activations where membre_id = $1', [membre.id]);
     await tx.requete(
@@ -155,7 +228,7 @@ const supprimerMembre = (base, id) =>
   enGardantUnResponsable(base, (tx) => tx.requete('delete from membres where id = $1', [id]));
 
 module.exports = {
-  JOURS_SESSION, erreurMotDePasse, normaliserCourriel, correspond, trouverMembre, trouverParCourriel, creerMembre,
+  JOURS_SESSION, proposerCle, installerCode, verifierSecondFacteur, oublierCode, erreurMotDePasse, normaliserCourriel, correspond, trouverMembre, trouverParCourriel, creerMembre,
   verifierConnexion, changerMotDePasse, ouvrirSession, membreDeSession, fermerSession,
   creerActivation, membreDActivation, ouvrirPremierAcces, enGardantUnResponsable, supprimerMembre,
 };

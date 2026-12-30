@@ -41,7 +41,7 @@ test('une personne ajoutée par un responsable ne peut pas être usurpée par un
 
 test('la connexion accepte le bon mot de passe et refuse le mauvais', async () => {
   await connecte(base);
-  await envoyer('/connexion', { courriel: ' AWA@exemple.com ', mot_de_passe: MOT_DE_PASSE }).expect(303).expect('location', '/mon-espace');
+  await envoyer('/connexion', { courriel: ' AWA@exemple.com ', mot_de_passe: MOT_DE_PASSE }).expect(303).expect('location', '/?bienvenue=connexion');
   const refus = await envoyer('/connexion', { courriel: 'awa@exemple.com', mot_de_passe: 'mauvais-mot' });
   expect(refus.status).toBe(401);
   expect(refus.headers['set-cookie']).toBeUndefined();
@@ -93,7 +93,7 @@ test('le membre supprime son compte avec son mot de passe', async () => {
 
 test('le dernier responsable ne peut pas supprimer son compte', async () => {
   const { cookie } = await connecte(base, { role: 'responsable' });
-  const reponse = await envoyer('/mon-espace/supprimer', { mot_de_passe_actuel: MOT_DE_PASSE }, cookie);
+  const reponse = await envoyer('/admin/compte/supprimer', { mot_de_passe_actuel: MOT_DE_PASSE }, cookie);
   expect(reponse.status).toBe(400);
   expect(await base.requete('select id from membres')).toHaveLength(1);
 });
@@ -107,4 +107,69 @@ test('un lien d’activation ne sert qu’une fois et expire', async () => {
   const vieux = await comptes.creerActivation(base, membre.id);
   await base.requete("update activations set expire_le = now() - interval '1 minute'");
   await request(app).get(`/activer?jeton=${vieux}`).expect(404);
+});
+
+test('après la connexion ou l’inscription, l’accueil salue la personne dans sa langue', async () => {
+  const reponse = await envoyer('/en/inscription', inscription).expect(303).expect('location', '/en?bienvenue=inscription');
+  expect((await request(app).get(reponse.headers.location)).text).toContain('still needs to confirm');
+  expect((await request(app).get('/?bienvenue=connexion')).text).toContain('Vous êtes connecté.');
+  expect((await request(app).get('/')).text).not.toContain('class="conteneur bienvenue"');
+});
+
+describe('mot de passe oublié', () => {
+  const { creerCourriel } = require('../src/services/courriel');
+  const reglages = { cle: 'cle-test', expediteur: 'eglise@exemple.com', site: 'https://site.exemple' };
+  let envois;
+  let panne;
+  let avecCourriel;
+  const demander = (courriel, chemin = '/mot-de-passe-oublie') => request(avecCourriel).post(chemin).set('Host', 'pirate.exemple').type('form').send({ courriel });
+  beforeEach(() => {
+    envois = [];
+    panne = false;
+    const faux = async (url, { headers, body }) => { envois.push({ url, headers, ...JSON.parse(body) }); return { ok: !panne, status: panne ? 500 : 201 }; };
+    avecCourriel = creerApp({ base, limiteMessages: 100, limiteConnexions: 100, delaiOubli: 0, courriel: creerCourriel(reglages, faux) });
+  });
+
+  test('le membre reçoit un lien d’une heure, vers le vrai site, qui ne sert qu’une fois', async () => {
+    const { cookie } = await connecte(base, { langue: 'en' });
+    await demander(' AWA@exemple.com ').expect(200);
+    expect(envois).toHaveLength(1);
+    expect(envois[0]).toMatchObject({ url: 'https://api.brevo.com/v3/smtp/email', to: [{ email: 'awa@exemple.com' }], subject: 'Choose a new password' });
+    const [, jeton] = /https:\/\/site\.exemple\/en\/activate\?jeton=([\w-]+)/.exec(envois[0].textContent);
+    expect(envois[0].textContent).not.toContain('pirate');
+    const [{ minutes }] = await base.requete('select round(extract(epoch from expire_le - now()) / 60)::int as minutes from activations');
+    expect(minutes).toBe(60);
+    await envoyer('/activer', { jeton, mot_de_passe: 'nouveau-mot-de-passe' }).expect(303).expect('location', '/?bienvenue=connexion');
+    await envoyer('/activer', { jeton, mot_de_passe: 'encore-un-autre' }).expect(404);
+    await request(app).get('/mon-espace').set('Cookie', cookie).expect(303);
+    await envoyer('/connexion', { courriel: 'awa@exemple.com', mot_de_passe: 'nouveau-mot-de-passe' }).expect(303);
+  });
+
+  test('la réponse est la même pour un membre, un inconnu, un responsable et une panne d’envoi', async () => {
+    await connecte(base);
+    await connecte(base, { courriel: 'chef@exemple.com', role: 'responsable' });
+    const reference = (await demander('awa@exemple.com').expect(200)).text;
+    expect((await demander('inconnu@exemple.com').expect(200)).text).toBe(reference);
+    expect((await demander('chef@exemple.com').expect(200)).text).toBe(reference);
+    expect(envois).toHaveLength(1);
+    const erreurs = jest.spyOn(console, 'error').mockImplementation(() => {});
+    panne = true;
+    expect((await demander('awa@exemple.com').expect(200)).text).toBe(reference);
+    expect(erreurs.mock.calls.flat().join(' ')).not.toContain('awa@');
+    erreurs.mockRestore();
+  });
+
+  test('une même adresse reçoit au plus 3 courriels par heure', async () => {
+    await connecte(base);
+    for (let i = 0; i < 5; i += 1) await demander('awa@exemple.com').expect(200);
+    expect(envois).toHaveLength(3);
+    await demander('pas-une-adresse').expect(400);
+  });
+
+  test('sans service d’envoi, la page n’existe pas et la connexion renvoie vers un responsable', async () => {
+    await request(app).get('/mot-de-passe-oublie').expect(404);
+    expect((await request(app).get('/connexion')).text).toContain('Demandez à un responsable');
+    expect((await request(avecCourriel).get('/en/sign-in')).text).toContain('href="/en/forgot-password"');
+    await request(avecCourriel).get('/en/forgot-password').expect(200);
+  });
 });

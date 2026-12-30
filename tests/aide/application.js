@@ -28,7 +28,7 @@ async function preparerTest(options = {}) {
 // Crée un membre et renvoie le cookie de sa session.
 async function connecte(base, infos = {}) {
   const membre = await comptes.creerMembre(base, { nom: 'Awa Test', courriel: 'awa@exemple.com', motDePasse: MOT_DE_PASSE, ...infos });
-  return { membre, cookie: `cpi_session=${await comptes.ouvrirSession(base, membre.id)}` };
+  return { membre, cookie: `${membre.role === 'responsable' ? 'cpi_responsable' : 'cpi_session'}=${await comptes.ouvrirSession(base, membre.id, { codeValide: true })}` };
 }
 
 module.exports = { preparerTest, connecte, MOT_DE_PASSE };

@@ -224,3 +224,49 @@ summary {
   background: var(--c-fond);
   border-top: 1px solid var(--c-trait);
 }
+
+/* Code à 6 chiffres et journal */
+.etapes-code {
+  display: grid;
+  gap: var(--e-4);
+  padding-left: 1.4rem;
+}
+
+.etapes-code p {
+  margin-block: var(--e-3);
+}
+
+.code-qr {
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+}
+
+.codes-secours {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--e-2) var(--e-4);
+  padding: 0;
+  list-style: none;
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+}
+
+.admin__journal {
+  padding: 0;
+  list-style: none;
+}
+
+.admin__journal li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--e-4);
+  padding-block: var(--e-3);
+  border-bottom: 1px solid var(--c-trait);
+}
+
+.admin__bloc form {
+  display: grid;
+  gap: var(--e-3);
+  justify-items: start;
+}

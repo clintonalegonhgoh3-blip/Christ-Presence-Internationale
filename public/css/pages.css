@@ -521,3 +521,14 @@
   gap: var(--e-3);
   padding-left: 1.3rem;
 }
+
+.bienvenue {
+  padding-block: var(--e-4);
+}
+
+/* Inutile dans l'application déjà installée. */
+@media (display-mode: standalone) {
+  .bloc-installation {
+    display: none;
+  }
+}

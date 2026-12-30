@@ -21,7 +21,7 @@ const { ouvrirPremierAcces } = require('../../src/services/comptes.js');
 if (!process.env.NETLIFY_DB_URL) throw new Error('NETLIFY_DB_URL est absente : la base de données Netlify n’est pas reliée.');
 const base = await ouvrirBase({ url: process.env.NETLIFY_DB_URL, migrationsFaites: true });
 await purger(base);
-if (process.env.PREMIER_ACCES) await ouvrirPremierAcces(base, process.env.PREMIER_ACCES);
+if (process.env.PREMIER_ACCES) await ouvrirPremierAcces(base, process.env.PREMIER_ACCES, process.env.PREMIERE_ADRESSE);
 
 onShutdown(async ({ drained }) => {
   await drained;

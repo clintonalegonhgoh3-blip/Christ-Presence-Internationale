@@ -12,11 +12,11 @@
       <% if (boite === 'messages') { %><p><a href="mailto:<%= encodeURIComponent(ligne.email).replace('%40', '@') %>"><%= ligne.email %></a></p><% } %>
       <% if (ligne.contact) { %><p>À contacter : <%= ligne.contact %></p><% } %>
       <div class="groupe-boutons">
-        <form method="post" action="/admin/<%= boite %>/<%= ligne.id %>/traite">
+        <form method="post" action="<%= admin %>/<%= boite %>/<%= ligne.id %>/traite">
           <input type="hidden" name="traite" value="<%= ligne.traite ? 'non' : 'oui' %>">
           <button class="bouton bouton--contour" type="submit"><%= ligne.traite ? textes.defaire : textes.faire %></button>
         </form>
-        <%- include('supprimer', { action: `/admin/${boite}/${ligne.id}/supprimer` }) %>
+        <%- include('supprimer', { action: `${admin}/${boite}/${ligne.id}/supprimer` }) %>
       </div>
     </li>
   <% }) %>

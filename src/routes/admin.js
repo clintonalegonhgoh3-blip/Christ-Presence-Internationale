@@ -12,26 +12,37 @@ const { chargerContenu, lireContenus, enregistrerContenu } = require('../service
 const { purger } = require('../services/entretien');
 const { inserer } = require('../base');
 const { asynchrone, afficher, texteDe, estIdentifiant } = require('./outils');
-const { chargerMembre } = require('./session');
+const journal = require('../services/journal');
+const { ajouterAcces } = require('./acces');
+const { ajouterEspace } = require('./espace');
+const { chargerMembre, motDePasseRefuse } = require('./session');
+
+const ADMIN = adresse('admin');
 
 const BOITES = {
-  prieres: { titre: 'Demandes de prière', vide: 'Aucune demande de prière pour le moment.', faire: 'Marquer comme priée', defaire: 'Remettre à prier', fait: 'Priée' },
-  messages: { titre: 'Messages', vide: 'Aucun message pour le moment.', faire: 'Marquer comme traité', defaire: 'Remettre à traiter', fait: 'Traité' },
+  prieres: { singulier: 'Demande de prière', titre: 'Demandes de prière', vide: 'Aucune demande de prière pour le moment.', faire: 'Marquer comme priée', defaire: 'Remettre à prier', fait: 'Priée' },
+  messages: { singulier: 'Message', titre: 'Messages', vide: 'Aucun message pour le moment.', faire: 'Marquer comme traité', defaire: 'Remettre à traiter', fait: 'Traité' },
 };
 
-function creerRoutesAdmin(base) {
+// Numéros de don réellement remplis : toute modification demande le mot de passe.
+const numerosDe = (donnees) => JSON.stringify((donnees.moyens || []).filter((m) => m.nom || m.numero));
+
+function creerRoutesAdmin(base, { limiteConnexions }) {
   const routeur = express.Router();
   const montrer = (req, res, vue, titre, extra = {}) =>
-    afficher(base, req, res, 'admin', `admin/${vue}`, { titrePage: `${titre} · Espace des responsables`, titre, moi: req.membre, fait: req.query.fait, section: '', ...extra });
+    afficher(base, req, res, 'admin', `admin/${vue}`, { admin: ADMIN, titrePage: `${titre} · Espace des responsables`, titre, moi: req.membre, fait: req.query.fait, section: '', ...extra });
 
-  routeur.use(chargerMembre(base), (req, res, next) => {
+  const noter = (req, action, options) => journal.noter(base, req.membre, action, options);
+  const refuser = (req) => motDePasseRefuse(base, req, limiteConnexions);
+
+  routeur.use(chargerMembre(base, 'responsable'), (req, res, next) => {
     req.langue = 'fr';
-    if (!req.membre) return res.redirect(303, adresse('connexion'));
-    if (req.membre.role !== 'responsable') {
-      return montrer(req, res.status(403), 'refus', 'Accès réservé').catch(next);
-    }
-    return next();
+    next();
   });
+  ajouterAcces(routeur, base, { limiteConnexions });
+  // Tout ce qui suit demande un responsable qui a donné son mot de passe et son code.
+  routeur.use((req, res, next) => (req.membre ? next() : res.redirect(303, adresse(req.enAttente ? 'admin-code' : 'admin-connexion'))));
+  ajouterEspace(routeur, base, { chemin: '/compte', page: 'admin', lien: () => adresse('admin-compte'), limiteConnexions });
 
   // Un identifiant mal écrit donne une page introuvable, pas une erreur de base de données.
   routeur.param('id', (req, res, next, id) => (estIdentifiant(id) ? next() : next('router')));
@@ -52,11 +63,12 @@ function creerRoutesAdmin(base) {
       montrer(req, res, 'boite', textes.titre, { boite, textes, lignes: await boites.lireBoite(base, boite), section: boite })));
     routeur.post(`/${boite}/:id/traite`, asynchrone(async (req, res) => {
       await boites.marquer(base, boite, req.params.id, req.body.traite === 'oui');
-      res.redirect(303, `/admin/${boite}`);
+      res.redirect(303, `${ADMIN}/${boite}`);
     }));
     routeur.post(`/${boite}/:id/supprimer`, asynchrone(async (req, res) => {
       await boites.supprimer(base, boite, req.params.id);
-      res.redirect(303, `/admin/${boite}?fait=supprime`);
+      await noter(req, `${textes.singulier} : suppression`);
+      res.redirect(303, `${ADMIN}/${boite}?fait=supprime`);
     }));
   }
 
@@ -73,7 +85,8 @@ function creerRoutesAdmin(base) {
       const { valeurs, erreurs, valide } = agenda.valider(table, req.body);
       if (!valide) return formulaire(req, res, 400, { valeurs, erreurs });
       await inserer(base, table, valeurs);
-      return res.redirect(303, `/admin/${table}?fait=enregistre`);
+      await noter(req, `${description.titre} : ajout`, { detail: valeurs.titre_fr });
+      return res.redirect(303, `${ADMIN}/${table}?fait=enregistre`);
     }));
     routeur.get(`/${table}/:id`, asynchrone(async (req, res, next) => {
       const [valeurs] = await base.requete(`select * from ${table} where id = $1`, [req.params.id]);
@@ -85,18 +98,21 @@ function creerRoutesAdmin(base) {
       const colonnes = Object.keys(valeurs);
       await base.requete(`update ${table} set ${colonnes.map((c, i) => `${c} = $${i + 2}`).join(', ')} where id = $1`,
         [req.params.id, ...Object.values(valeurs)]);
-      return res.redirect(303, `/admin/${table}?fait=enregistre`);
+      await noter(req, `${description.titre} : modification`, { detail: valeurs.titre_fr });
+      return res.redirect(303, `${ADMIN}/${table}?fait=enregistre`);
     }));
     routeur.post(`/${table}/:id/supprimer`, asynchrone(async (req, res) => {
-      await base.requete(`delete from ${table} where id = $1`, [req.params.id]);
-      res.redirect(303, `/admin/${table}?fait=supprime`);
+      const [ligne] = await base.requete(`delete from ${table} where id = $1 returning titre_fr`, [req.params.id]);
+      if (ligne) await noter(req, `${description.titre} : suppression`, { detail: ligne.titre_fr });
+      res.redirect(303, `${ADMIN}/${table}?fait=supprime`);
     }));
   }
 
   // --- Membres ---
   const fiche = (req, res, statut, { membre, valeurs, erreurs = {}, lien }) =>
     montrer(req, res.status(statut), 'membre', membre ? membre.nom : 'Ajouter un membre',
-      { membre, formulaire: { valeurs: valeurs || membre || {}, erreurs }, lienActivation: lien, section: 'membres' });
+      { membre, adresseConnexion: `${siteDe(req)}${ADMIN}`, formulaire: { valeurs: valeurs || membre || {}, erreurs }, lienActivation: lien, section: 'membres' });
+  const siteDe = (req) => `${config.enProduction ? 'https' : req.protocol}://${req.get('host')}`;
   const lireMembre = (req) => comptes.trouverMembre(base, req.params.id);
 
   routeur.get('/membres', asynchrone(async (req, res) => {
@@ -114,7 +130,8 @@ function creerRoutesAdmin(base) {
     if (Object.keys(erreurs).length) return fiche(req, res, 400, { valeurs, erreurs });
     const membre = await comptes.creerMembre(base, { ...valeurs, statut: 'confirme' });
     if (!membre) return fiche(req, res, 409, { valeurs, erreurs: { courriel: 'Un membre utilise déjà cette adresse.' } });
-    return res.redirect(303, `/admin/membres/${membre.id}?fait=enregistre`);
+    await noter(req, 'Membre ajouté', { cible: membre.id });
+    return res.redirect(303, `${ADMIN}/membres/${membre.id}?fait=enregistre`);
   }));
 
   routeur.get('/membres/:id', asynchrone(async (req, res, next) => {
@@ -131,6 +148,12 @@ function creerRoutesAdmin(base) {
     const saisies = { ...valeurs, role, statut };
     // Sans adresse, une personne qui a un mot de passe ne pourrait plus se connecter.
     if (!valeurs.courriel && membre.mot_de_passe) erreurs.courriel = 'Ce membre se connecte avec son adresse : elle ne peut pas être vide.';
+    // Donner ou retirer l'accès, ou changer l'adresse d'un responsable : mot de passe obligatoire.
+    const accesChange = role !== membre.role;
+    if (!Object.keys(erreurs).length && (accesChange || (membre.role === 'responsable' && valeurs.courriel !== membre.courriel))) {
+      const refus = await refuser(req);
+      if (refus) erreurs.mot_de_passe_actuel = refus;
+    }
     if (Object.keys(erreurs).length) return fiche(req, res, 400, { membre, valeurs: saisies, erreurs });
     try {
       const fait = await comptes.enGardantUnResponsable(base, (tx) => tx.requete(
@@ -141,7 +164,9 @@ function creerRoutesAdmin(base) {
       if (erreur.code !== '23505') throw erreur;
       return fiche(req, res, 409, { membre, valeurs: saisies, erreurs: { courriel: 'Un membre utilise déjà cette adresse.' } });
     }
-    return res.redirect(303, `/admin/membres/${membre.id}?fait=enregistre`);
+    const action = !accesChange ? 'Fiche de membre modifiée' : role === 'responsable' ? 'Accès responsable donné' : 'Accès responsable retiré';
+    await noter(req, action, { cible: membre.id });
+    return res.redirect(303, `${ADMIN}/membres/${membre.id}?fait=enregistre`);
   }));
 
   // Le lien n'est montré qu'une fois : le responsable l'envoie lui-même (WhatsApp, SMS…).
@@ -149,18 +174,38 @@ function creerRoutesAdmin(base) {
     const membre = await lireMembre(req);
     if (!membre) return next('router');
     if (!membre.courriel) return fiche(req, res, 400, { membre, erreurs: { courriel: 'Ajoutez d’abord une adresse courriel : elle sert à se connecter.' } });
+    const refus = await refuser(req);
+    if (refus) return fiche(req, res, 400, { membre, erreurs: { lien: refus } });
     const jeton = await comptes.creerActivation(base, membre.id);
-    return fiche(req, res, 200, { membre, lien: `${config.enProduction ? 'https' : req.protocol}://${req.get('host')}${adresse('activer', membre.langue)}?jeton=${jeton}` });
+    await noter(req, 'Lien de connexion créé', { cible: membre.id });
+    return fiche(req, res, 200, { membre, lien: `${siteDe(req)}${adresse('activer', membre.langue)}?jeton=${jeton}` });
+  }));
+
+  routeur.post('/membres/:id/code', asynchrone(async (req, res, next) => {
+    const membre = await lireMembre(req);
+    if (!membre) return next('router');
+    const refus = await refuser(req);
+    if (refus) return fiche(req, res, 400, { membre, erreurs: { code: refus } });
+    await comptes.oublierCode(base, membre.id);
+    await noter(req, 'Code à 6 chiffres remis à zéro', { cible: membre.id });
+    return res.redirect(303, `${ADMIN}/membres/${membre.id}?fait=enregistre`);
   }));
 
   routeur.post('/membres/:id/supprimer', asynchrone(async (req, res, next) => {
     const membre = await lireMembre(req);
     if (!membre) return next('router');
+    const refus = await refuser(req);
+    if (refus) return fiche(req, res, 400, { membre, erreurs: { suppression: refus } });
     if (!(await comptes.supprimerMembre(base, membre.id))) {
       return fiche(req, res, 400, { membre, erreurs: { role: 'Il doit rester au moins un responsable.' } });
     }
-    return res.redirect(303, '/admin/membres?fait=supprime');
+    await noter(req, membre.role === 'responsable' ? 'Compte responsable supprimé' : 'Membre supprimé');
+    return res.redirect(303, `${ADMIN}/membres?fait=supprime`);
   }));
+
+  // --- Journal ---
+  routeur.get('/journal', asynchrone(async (req, res) =>
+    montrer(req, res, 'journal', 'Journal des actions', { lignes: await journal.lire(base), maximum: journal.MAXIMUM, section: 'journal' })));
 
   // --- Textes du site ---
   const montrerTextes = (req, res, statut, nom, donnees, version, erreurs = {}) =>
@@ -190,10 +235,20 @@ function creerRoutesAdmin(base) {
     }
     const action = texteDe(req.body, 'action');
     const { donnees, erreurs } = editeur.appliquer(actuel, chargerContenu(nom), req.body, action);
-    if (Object.keys(erreurs).length) return montrerTextes(req, res, 400, nom, donnees, version, erreurs);
+    const numerosChanges = nom === 'dons' && numerosDe(donnees) !== numerosDe(actuel);
+    if (!Object.keys(erreurs).length && numerosChanges) {
+      const refus = await refuser(req);
+      if (refus) erreurs.mot_de_passe_actuel = refus;
+    }
+    if (Object.keys(erreurs).length) {
+      // On réaffiche la saisie sans l'ajout ou le retrait demandé : les lignes gardent leur numéro.
+      const saisie = editeur.appliquer(actuel, chargerContenu(nom), req.body).donnees;
+      return montrerTextes(req, res, 400, nom, saisie, version, erreurs);
+    }
     await enregistrerContenu(base, nom, donnees);
+    await noter(req, numerosChanges ? 'Numéros de don modifiés' : 'Textes modifiés', { detail: editeur.RUBRIQUES[nom] });
     const ancre = action.includes(':') ? `#${action.split(':')[1].replace(/\.\d+$/, '')}` : '';
-    return res.redirect(303, `/admin/textes/${nom}?fait=enregistre${ancre}`);
+    return res.redirect(303, `${ADMIN}/textes/${nom}?fait=enregistre${ancre}`);
   }));
 
   return routeur;

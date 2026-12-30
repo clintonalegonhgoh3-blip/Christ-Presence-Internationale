@@ -1,14 +1,14 @@
 <%- include('debut') %>
-<p><a class="bouton bouton--principal" href="/admin/<%= table %>/nouveau">Ajouter <%= description.singulier %></a></p>
+<p><a class="bouton bouton--principal" href="<%= admin %>/<%= table %>/nouveau">Ajouter <%= description.singulier %></a></p>
 <% if (!lignes.length) { %><p class="message-vide">La liste est vide.</p><% } %>
 <ul class="admin__liste" role="list">
   <% lignes.forEach(function (ligne) { %>
     <li class="carte carte--ligne">
       <div>
-        <h2 class="carte__titre"><a href="/admin/<%= table %>/<%= ligne.id %>"><%= ligne.titre_fr %></a></h2>
+        <h2 class="carte__titre"><a href="<%= admin %>/<%= table %>/<%= ligne.id %>"><%= ligne.titre_fr %></a></h2>
         <p class="evenement__meta"><%= dateLisible(ligne.date) %><% if (!ligne.titre_en) { %> · anglais à compléter<% } %></p>
       </div>
-      <%- include('supprimer', { action: `/admin/${table}/${ligne.id}/supprimer` }) %>
+      <%- include('supprimer', { action: `${admin}/${table}/${ligne.id}/supprimer` }) %>
     </li>
   <% }) %>
 </ul>

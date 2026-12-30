@@ -1,0 +1,12 @@
+<%- include('debut') %>
+<p>Les <%= maximum %> dernières actions, de la plus récente à la plus ancienne. Chaque ligne est effacée au bout de 12 mois. Si vous voyez une connexion ou un refus que vous ne reconnaissez pas, changez votre mot de passe.</p>
+<% if (!lignes.length) { %><p class="message-vide">Aucune action pour le moment.</p><% } %>
+<ul class="admin__journal" role="list">
+  <% lignes.forEach(function (ligne) { %>
+    <li>
+      <span class="evenement__meta"><%= momentLisible(ligne.le) %></span>
+      <span><strong><%= ligne.auteur %></strong> · <%= ligne.action %><% if (ligne.cible || ligne.detail) { %> : <%= ligne.cible || ligne.detail %><% } %></span>
+    </li>
+  <% }) %>
+</ul>
+<%- include('fin') %>

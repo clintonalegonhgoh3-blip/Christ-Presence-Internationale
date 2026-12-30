@@ -5,13 +5,21 @@
 const express = require('express');
 const helmet = require('helmet');
 const config = require('./config');
-const { cheminDepuisAnglais } = require('./pages');
+const { PAGES, cheminDepuisAnglais } = require('./pages');
 const { traducteur } = require('./langue');
+const { creerCourriel } = require('./services/courriel');
 const { afficher, memeOrigine } = require('./routes/outils');
 const { creerRoutesPages } = require('./routes/pages');
 const { creerRoutesFormulaires } = require('./routes/formulaires');
 const { creerRoutesCompte } = require('./routes/compte');
 const { creerRoutesAdmin } = require('./routes/admin');
+
+// En ligne, l'adresse de l'espace des responsables doit être choisie, longue et libre.
+function verifierAdresseAdmin(chemin = config.adresseAdmin, enProduction = config.enProduction) {
+  const libre = !PAGES.some((p) => p.chemin === chemin || p.cheminEn === chemin);
+  if (libre && (/^\/[a-z0-9-]{12,60}$/.test(chemin) || (!enProduction && chemin === '/admin'))) return;
+  throw new Error('ADRESSE_ADMIN est obligatoire en production : 12 à 60 lettres minuscules, chiffres ou tirets, différente des pages du site.');
+}
 
 // options.base est obligatoire (voir src/base/index.js).
 function creerApp(options) {
@@ -20,6 +28,9 @@ function creerApp(options) {
     limiteMessages: options.limiteMessages || config.limiteMessages,
     limiteConnexions: options.limiteConnexions || config.limiteConnexions,
   };
+  verifierAdresseAdmin();
+  reglages.courriel = options.courriel || creerCourriel();
+  reglages.delaiOubli = options.delaiOubli ?? config.delaiOubli;
   const app = express();
 
   app.set('view engine', 'ejs');
@@ -62,14 +73,14 @@ function creerApp(options) {
 
   app.use(memeOrigine);
   // L'éditeur de textes envoie une page entière : sa limite est plus haute.
-  app.use('/admin/textes', express.urlencoded({ extended: false, limit: '300kb' }));
+  app.use(`${config.adresseAdmin}/textes`, express.urlencoded({ extended: false, limit: '300kb' }));
   app.use(express.urlencoded({ extended: false, limit: '20kb' }));
   app.use(express.json({ limit: '20kb' }));
 
   app.use(creerRoutesPages(base));
   app.use(creerRoutesFormulaires(base, reglages));
   app.use(creerRoutesCompte(base, reglages));
-  app.use('/admin', creerRoutesAdmin(base));
+  app.use(config.adresseAdmin, creerRoutesAdmin(base, reglages));
 
   // Page introuvable
   app.use((req, res, next) => {
@@ -94,4 +105,4 @@ function creerApp(options) {
   return app;
 }
 
-module.exports = { creerApp };
+module.exports = { creerApp, verifierAdresseAdmin };

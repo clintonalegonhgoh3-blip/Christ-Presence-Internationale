@@ -6,7 +6,7 @@
     <button class="bouton bouton--contour" type="button" data-copier="<%= lienActivation %>" data-copie="Lien copié" hidden>Copier le lien</button>
   </div>
 <% } %>
-<form class="formulaire panneau etroit" method="post" action="/admin/membres/<%= membre ? membre.id : 'nouveau' %>">
+<form class="formulaire panneau etroit" method="post" action="<%= admin %>/membres/<%= membre ? membre.id : 'nouveau' %>">
   <%- include('../partials/champ', { nom: 'nom', libelle: 'Prénom et nom', max: 100, obligatoire: true, valeur: formulaire.valeurs.nom, erreur: formulaire.erreurs.nom }) %>
   <%- include('../partials/champ', { nom: 'courriel', libelle: 'Adresse courriel', type: 'email', max: 254, valeur: formulaire.valeurs.courriel, erreur: formulaire.erreurs.courriel, aide: 'Nécessaire seulement si la personne doit se connecter.' }) %>
   <%- include('../partials/champ', { nom: 'telephone', libelle: 'Téléphone', type: 'tel', valeur: formulaire.valeurs.telephone, erreur: formulaire.erreurs.telephone }) %>
@@ -35,17 +35,35 @@
       <% if (formulaire.erreurs.role) { %><p class="champ-formulaire__erreur"><%= formulaire.erreurs.role %></p><% } %>
     </div>
   <% } %>
+  <% if (membre) { %>
+    <%- include('mot-de-passe', { prefixe: 'fiche-', facultatif: true, erreur: formulaire.erreurs.mot_de_passe_actuel, aide: "Demandé seulement si vous changez l'accès, ou l'adresse d'un responsable." }) %>
+  <% } %>
   <div class="groupe-boutons">
     <button class="bouton bouton--principal" type="submit">Enregistrer</button>
-    <a class="bouton bouton--contour" href="/admin/membres">Retour à la liste</a>
+    <a class="bouton bouton--contour" href="<%= admin %>/membres">Retour à la liste</a>
   </div>
 </form>
 <% if (membre) { %>
   <section class="panneau etroit admin__bloc">
     <h2 class="carte__titre">Connexion</h2>
     <p><%= membre.mot_de_passe ? 'Cette personne a choisi un mot de passe. En cas d’oubli, créez un lien pour qu’elle en choisisse un nouveau.' : 'Cette personne ne peut pas encore se connecter. Créez un lien pour qu’elle choisisse son mot de passe.' %></p>
-    <form method="post" action="/admin/membres/<%= membre.id %>/lien"><button class="bouton bouton--contour" type="submit">Créer un lien de connexion</button></form>
-    <%- include('supprimer', { action: `/admin/membres/${membre.id}/supprimer` }) %>
+    <% if (membre.role === 'responsable') { %>
+      <p>Un responsable se connecte seulement à cette adresse, à lui envoyer en privé :</p>
+      <p class="admin__lien"><%= adresseConnexion %></p>
+    <% } %>
+    <form method="post" action="<%= admin %>/membres/<%= membre.id %>/lien">
+      <%- include('mot-de-passe', { prefixe: 'lien-', erreur: formulaire.erreurs.lien }) %>
+      <button class="bouton bouton--contour" type="submit">Créer un lien de connexion</button>
+    </form>
+    <% if (membre.role === 'responsable' && membre.code_secret) { %>
+      <h3 class="carte__titre">Code à 6 chiffres</h3>
+      <p>Téléphone perdu et plus de codes de secours ? Remettez le code à zéro : cette personne en installera un nouveau à sa prochaine connexion.</p>
+      <form method="post" action="<%= admin %>/membres/<%= membre.id %>/code">
+        <%- include('mot-de-passe', { prefixe: 'code-', erreur: formulaire.erreurs.code }) %>
+        <button class="bouton bouton--contour" type="submit">Remettre le code à zéro</button>
+      </form>
+    <% } %>
+    <%- include('supprimer', { action: `${admin}/membres/${membre.id}/supprimer`, motDePasse: true, erreur: formulaire.erreurs.suppression }) %>
   </section>
 <% } %>
 <%- include('fin', { scripts: ['js/copier.js'] }) %>
