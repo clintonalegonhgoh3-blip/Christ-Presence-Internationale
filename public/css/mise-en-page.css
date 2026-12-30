@@ -454,3 +454,15 @@ body::before {
   font-size: var(--t-xs);
   color: var(--c-sur-nuit-doux);
 }
+
+/* Page à une seule colonne étroite (connexion, profil) */
+.conteneur.etroit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-5);
+  max-width: 38rem;
+}
+
+.conteneur.etroit > .formulaire {
+  margin-top: 0;
+}

@@ -26,7 +26,7 @@ describe('fichiers de contenu', () => {
     const site = chargerContenu('site');
     expect(site.nom).toBeTruthy();
     expect(site.adresse).toEqual(
-      expect.objectContaining({ rue: expect.any(String), codePostal: expect.any(String), ville: expect.any(String) })
+      expect.objectContaining({ rue: expect.objectContaining({ fr: expect.any(String), en: expect.any(String) }), codePostal: expect.any(String), ville: expect.any(String) })
     );
     expect(typeof site.telephone).toBe('string');
     expect(typeof site.courriel).toBe('string');
@@ -40,10 +40,10 @@ describe('fichiers de contenu', () => {
     expect(Array.isArray(activites.evenements)).toBe(true);
   });
 
-  test('les dates d’événements sont vides ou au format AAAA-MM-JJ', () => {
+  test('les dates d’événements sont au format AAAA-MM-JJ', () => {
     const { evenements } = chargerContenu('activites');
     for (const evenement of evenements) {
-      if (evenement.date !== '') expect(lireDate(evenement.date)).not.toBeNull();
+      expect(lireDate(evenement.date)).not.toBeNull();
     }
   });
 
@@ -90,6 +90,14 @@ describe('événements à venir', () => {
       maintenant
     );
     expect(resultat.map((e) => e.titre)).toEqual(['Aujourd’hui', 'Décembre', 'Sans date']);
+  });
+
+  test('une date impossible est refusée', () => {
+    expect(lireDate('2026-02-31')).toBeNull();
+  });
+
+  test('formaterDate écrit la date en anglais', () => {
+    expect(formaterDate(lireDate('2026-12-24'), 'en').complet).toMatch(/Thursday,? 24 December 2026/);
   });
 
   test('formaterDate écrit la date en français', () => {

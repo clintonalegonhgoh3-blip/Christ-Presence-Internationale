@@ -1,0 +1,11 @@
+<%- include('debut') %>
+<% if (aideRubrique) { %><p><%= aideRubrique %></p><% } %>
+<% if (Object.keys(erreurs).length) { %><p class="alerte alerte--erreur" role="alert"><%= erreurs.general || 'Rien n’a été enregistré : corrigez les champs signalés plus bas.' %></p><% } %>
+<form class="formulaire" method="post" action="/admin/textes/<%= nom %>">
+  <input type="hidden" name="version" value="<%= version %>">
+  <%# La touche Entrée utilise le premier bouton du formulaire : il doit enregistrer, pas retirer un élément. %>
+  <button class="visuellement-cache" type="submit" tabindex="-1" aria-hidden="true">Enregistrer</button>
+  <%- include('noeud', { noeud: formulaireTextes, racine: true }) %>
+  <div class="admin__enregistrer"><button class="bouton bouton--principal" type="submit">Enregistrer</button></div>
+</form>
+<%- include('fin') %>

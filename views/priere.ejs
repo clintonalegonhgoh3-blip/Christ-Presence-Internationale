@@ -1,0 +1,45 @@
+<%# Page Demande de prière. %>
+<%- include('partials/debut') %>
+<%- include('partials/en-tete-page', { titre: t('Demande de prière'), introduction: contenu.introduction }) %>
+
+<div class="section">
+  <div class="conteneur contact">
+    <div class="contact__visite">
+      <figure class="verset">
+        <blockquote class="verset__texte"><p><%= contenu.encouragement.texte %></p></blockquote>
+        <figcaption class="verset__reference"><%= contenu.encouragement.reference %></figcaption>
+      </figure>
+      <p><%= contenu.confidentialite %></p>
+    </div>
+
+    <section class="contact__formulaire panneau" id="formulaire" aria-labelledby="formulaire-titre" tabindex="-1">
+      <h2 class="titre-section" id="formulaire-titre"><%= t('Votre demande') %></h2>
+      <% if (formulaire.envoye) { %>
+        <div class="confirmation">
+          <h3 class="confirmation__titre"><%= t('Demande envoyée') %></h3>
+          <p><%= contenu.confirmation %></p>
+          <a class="bouton bouton--contour" href="<%= lien('priere') %>#formulaire"><%= t('Envoyer une autre demande') %></a>
+        </div>
+      <% } else { %>
+        <form class="formulaire" method="post" action="<%= statique ? '#formulaire' : lien('priere') %>">
+          <% if (formulaire.erreurs.general) { %><p class="alerte alerte--erreur" role="alert"><%= formulaire.erreurs.general %></p><% } %>
+          <%- include('partials/champ', { nom: 'sujet', libelle: t('Votre sujet de prière'), long: true, max: 3000, obligatoire: true, valeur: formulaire.valeurs.sujet, erreur: formulaire.erreurs.sujet }) %>
+          <%- include('partials/champ', { nom: 'nom', libelle: t('Votre nom (facultatif)'), max: 100, autocomplete: 'name', valeur: formulaire.valeurs.nom, erreur: formulaire.erreurs.nom, aide: t('Laissez vide pour rester anonyme.') }) %>
+          <%- include('partials/champ', { nom: 'contact', libelle: t('Téléphone ou courriel (facultatif)'), max: 254, valeur: formulaire.valeurs.contact, erreur: formulaire.erreurs.contact, aide: t("Seulement si vous souhaitez qu'un responsable vous contacte.") }) %>
+          <div class="champ-piege" aria-hidden="true">
+            <label for="site_web"><%= t('Ne pas remplir ce champ') %></label>
+            <input id="site_web" name="site_web" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="champ-formulaire">
+            <label class="case"><input type="checkbox" name="accord" value="oui" required<% if (formulaire.valeurs.accord === 'oui') { %> checked<% } %>> <span><%= t("J'accepte que les responsables lisent et conservent ma demande pour prier.") %></span></label>
+            <% if (formulaire.erreurs.accord) { %><p class="champ-formulaire__erreur"><%= formulaire.erreurs.accord %></p><% } %>
+          </div>
+          <button class="bouton bouton--principal bouton--large" type="submit"<% if (statique) { %> disabled<% } %>><%= t('Envoyer la demande') %></button>
+          <p class="formulaire__confidentialite"><a href="<%= lien('mentions-legales') %>"><%= t('Mentions légales et confidentialité') %></a></p>
+        </form>
+      <% } %>
+    </section>
+  </div>
+</div>
+
+<%- include('partials/fin') %>

@@ -1,6 +1,6 @@
 # Plan de tests manuels
 
-Responsable : **Tests**. À dérouler en semaine 3 puis une dernière fois avant la livraison du 30 novembre.
+Responsable : **Tests**. À dérouler en semaine 3 puis une dernière fois avant la mise en ligne du 30 janvier 2027.
 Chaque problème trouvé devient une *issue* GitHub avec : la page, l'appareil, ce qui était attendu, ce qui s'est passé, une capture d'écran.
 
 ## 1. Appareils et navigateurs
@@ -30,10 +30,20 @@ Chaque problème trouvé devient une *issue* GitHub avec : la page, l'appareil, 
 - [ ] Courriel invalide (`marie@`) : erreur sur le courriel seulement.
 - [ ] Message de moins de 10 caractères : erreur sur le message.
 - [ ] Le compteur de caractères avance pendant la saisie.
-- [ ] Envoi correct : la confirmation s'affiche, le message apparaît dans `data/messages.json`.
+- [ ] Envoi correct : la confirmation s'affiche, le message apparaît dans `/admin/messages`.
 - [ ] « Écrire un autre message » réaffiche un formulaire vide.
 - [ ] Six envois de suite : le sixième est refusé avec un message clair.
 - [ ] JavaScript désactivé : l'envoi fonctionne et affiche la confirmation.
+
+### Langues, prière, dons, comptes et application
+
+- [ ] « English » mène à la même page en anglais ; aucun texte français ne reste, sauf les noms propres.
+- [ ] Une demande de prière anonyme arrive dans `/admin/prieres` et n'apparaît nulle part ailleurs.
+- [ ] Page Dons : envoyer un petit montant à chaque numéro et vérifier que le nom du titulaire est le bon, **avant** l'ouverture au public.
+- [ ] Créer un compte, le confirmer depuis `/admin/membres`, puis le supprimer depuis « Mon espace ».
+- [ ] Mot de passe oublié : le lien créé par un responsable fonctionne une seule fois.
+- [ ] Un simple membre ne peut pas ouvrir `/admin`.
+- [ ] Installer l'application sur un iPhone et un Android, puis l'ouvrir en mode avion : les pages déjà vues s'affichent.
 
 ## 4. Lisibilité et accessibilité
 

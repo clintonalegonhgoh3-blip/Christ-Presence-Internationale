@@ -16,6 +16,11 @@
   var compteur = formulaire.querySelector('[data-compteur]');
   var modeDemo = formulaire.getAttribute('data-mode') === 'demo';
   var champsTouches = {};
+  var traductions = JSON.parse(formulaire.getAttribute('data-traductions') || '{}');
+
+  function t(phrase) {
+    return traductions[phrase] || phrase;
+  }
 
   function lireDonnees() {
     return {
@@ -29,7 +34,7 @@
   function afficherErreur(champ, message) {
     var zone = document.getElementById('erreur-' + champ);
     var entree = formulaire.elements[champ];
-    zone.textContent = message || '';
+    zone.textContent = message ? t(message) : '';
     if (message) {
       entree.setAttribute('aria-invalid', 'true');
     } else {
@@ -48,11 +53,11 @@
   }
 
   function afficherStatut(message) {
-    statut.textContent = message || '';
+    statut.textContent = message ? t(message) : '';
   }
 
   function mettreAJourCompteur() {
-    if (compteur) compteur.textContent = formulaire.elements.message.value.length.toLocaleString('fr-FR');
+    if (compteur) compteur.textContent = formulaire.elements.message.value.length;
   }
 
   function afficherConfirmation() {
@@ -98,7 +103,7 @@
     }
 
     boutonEnvoi.disabled = true;
-    boutonEnvoi.textContent = 'Envoi en cours…';
+    boutonEnvoi.textContent = t('Envoi en cours…');
 
     var envoi;
     if (modeDemo) {

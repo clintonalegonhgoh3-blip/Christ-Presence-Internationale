@@ -1,0 +1,7 @@
+<%# Affichée par l'application installée quand la page demandée n'est pas disponible sans connexion. %>
+<%- include('partials/debut') %>
+<%- include('partials/en-tete-page', { titre: t('Pas de connexion'), introduction: t('Vérifiez votre connexion internet, puis réessayez. Les pages déjà ouvertes restent consultables.') }) %>
+<div class="section">
+  <div class="conteneur"><a class="bouton bouton--principal" href="<%= lien('accueil') %>"><%= t("Retour à l'accueil") %></a></div>
+</div>
+<%- include('partials/fin') %>

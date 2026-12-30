@@ -1,11 +1,12 @@
 // Lecture des fichiers de contenu (dossier content/).
 // Responsable : BACKEND. Le contenu lui-même est géré par l'équipe CONTENU.
 //
-// Les fichiers sont relus à chaque requête : une modification dans content/
-// est visible immédiatement, sans redémarrer le serveur.
+// content/ contient la version de départ. Dès qu'un responsable modifie des textes
+// en ligne, sa version est gardée en base et remplace celle du fichier.
 const fs = require('fs');
 const path = require('path');
 const config = require('../config');
+const { REGIONS } = require('../langue');
 
 const MARQUEUR = '[À COMPLÉTER';
 
@@ -17,6 +18,28 @@ function chargerContenu(nom, dossier = config.dossierContenu) {
   } catch (erreur) {
     throw new Error(`Le fichier content/${nom}.json contient une erreur de syntaxe JSON : ${erreur.message}`);
   }
+}
+
+// Ajoute à une version enregistrée les rubriques apparues depuis dans le fichier.
+function completer(defaut, donnees) {
+  if (!defaut || typeof defaut !== 'object' || Array.isArray(defaut)) return donnees === undefined ? defaut : donnees;
+  if (!donnees || typeof donnees !== 'object') return defaut;
+  return Object.fromEntries(Object.keys(defaut).map((cle) => [cle, completer(defaut[cle], donnees[cle])]));
+}
+
+// Textes à afficher, dans les deux langues. noms : fichiers de content/ sans « .json ».
+async function lireContenus(base, noms) {
+  const lignes = await base.requete('select nom, donnees from contenus where nom = any($1)', [noms]);
+  const enregistres = Object.fromEntries(lignes.map((l) => [l.nom, JSON.parse(l.donnees)]));
+  return Object.fromEntries(noms.map((nom) => [nom, completer(chargerContenu(nom), enregistres[nom])]));
+}
+
+async function enregistrerContenu(base, nom, donnees) {
+  await base.requete(
+    `insert into contenus (nom, donnees) values ($1, $2)
+     on conflict (nom) do update set donnees = excluded.donnees, modifie_le = now()`,
+    [nom, JSON.stringify(donnees)]
+  );
 }
 
 // Vrai si la valeur contient encore un texte temporaire à remplacer.
@@ -33,7 +56,8 @@ function estRempli(valeur) {
 function lireDate(texte) {
   if (typeof texte !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texte)) return null;
   const date = new Date(`${texte}T12:00:00Z`);
-  return Number.isNaN(date.getTime()) ? null : date;
+  // « 2026-02-31 » serait décalé au 3 mars par JavaScript : on le refuse.
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== texte ? null : date;
 }
 
 // Garde les événements à venir (ou sans date valide), triés du plus proche au plus lointain.
@@ -53,22 +77,14 @@ function evenementsAVenir(evenements = [], maintenant = new Date()) {
     });
 }
 
-const formatJour = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', timeZone: 'Europe/Paris' });
-const formatMois = new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'Europe/Paris' });
-const formatComplet = new Intl.DateTimeFormat('fr-FR', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'Europe/Paris',
-});
-
-function formaterDate(date) {
+// Écrit une date dans la langue demandée (le Togo est à l'heure UTC).
+function formaterDate(date, langue = 'fr') {
   if (!date) return null;
+  const ecrire = (options) => new Intl.DateTimeFormat(REGIONS[langue], { ...options, timeZone: 'UTC' }).format(date);
   return {
-    jour: formatJour.format(date),
-    mois: formatMois.format(date).replace('.', ''),
-    complet: formatComplet.format(date),
+    jour: ecrire({ day: 'numeric' }),
+    mois: ecrire({ month: 'short' }).replace('.', ''),
+    complet: ecrire({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
     iso: date.toISOString().slice(0, 10),
   };
 }
@@ -92,6 +108,8 @@ function champsACompleter(objet, chemin = '') {
 module.exports = {
   MARQUEUR,
   chargerContenu,
+  lireContenus,
+  enregistrerContenu,
   estACompleter,
   estRempli,
   lireDate,

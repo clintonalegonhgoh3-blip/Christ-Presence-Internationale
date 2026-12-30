@@ -1,0 +1,53 @@
+{
+  "_aide": "Numéros de don. Un numéro composé uniquement de zéros est considéré comme provisoire : la page prévient alors de ne rien envoyer. Vérifiez chaque chiffre avant d'enregistrer.",
+  "introduction": {
+    "fr": "Vos dons soutiennent la vie de l'église et l'aide aux familles.",
+    "en": "Your gifts support the life of the church and help families."
+  },
+  "moyens": [
+    {
+      "nom": "Mixx by Yas",
+      "numero": "+228 00 00 00 00",
+      "titulaire": {
+        "fr": "Nom du titulaire à venir",
+        "en": "Account name to be confirmed"
+      }
+    },
+    {
+      "nom": "Flooz (Moov)",
+      "numero": "+228 00 00 00 00",
+      "titulaire": {
+        "fr": "Nom du titulaire à venir",
+        "en": "Account name to be confirmed"
+      }
+    }
+  ],
+  "etapes": [
+    {
+      "fr": "Ouvrez le menu ou l'application de votre opérateur et choisissez le transfert d'argent.",
+      "en": "Open your mobile money menu or app and choose to send money."
+    },
+    {
+      "fr": "Saisissez le numéro de l'église et le montant de votre don.",
+      "en": "Enter the church's number and the amount of your gift."
+    },
+    {
+      "fr": "Vérifiez que le nom affiché est celui du titulaire indiqué ici, puis validez.",
+      "en": "Check that the name shown matches the account name given here, then confirm."
+    }
+  ],
+  "surPlace": {
+    "fr": "Vous pouvez aussi donner sur place, pendant les cultes.",
+    "en": "You can also give in person during services."
+  },
+  "usage": {
+    "titre": {
+      "fr": "À quoi servent vos dons ?",
+      "en": "How are your gifts used?"
+    },
+    "texte": {
+      "fr": "Ils financent le lieu de culte, les activités de l'église et l'aide aux personnes en difficulté.",
+      "en": "They pay for the place of worship, church activities and help for people in need."
+    }
+  }
+}

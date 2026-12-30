@@ -1,23 +1,65 @@
 {
-  "_aide": "Prédications et enseignements. Une prédication par bloc, la plus récente en premier. audio : nom d'un fichier .mp3 placé dans public/audio/ (exemple : audio/2026-11-08.mp3) ou adresse https complète. video : lien vers la vidéo (YouTube, etc.). Laissez \"\" quand il n'y a pas de fichier. Si la liste est vide ([]), la page affiche un message d'attente.",
-  "introduction": "Retrouvez ici les prédications et enseignements partagés lors des cultes.",
-  "messageVide": "Les premiers enseignements seront bientôt disponibles.",
+  "_aide": "Texte d'introduction. Les prédications se modifient dans la rubrique Prédications de l'espace des responsables.",
+  "introduction": {
+    "fr": "Retrouvez ici les prédications et enseignements partagés lors des cultes.",
+    "en": "Sermons and teaching shared during our services."
+  },
+  "messageVide": {
+    "fr": "Les premiers enseignements seront bientôt disponibles.",
+    "en": "The first sermons will be available soon."
+  },
   "predications": [
     {
-      "titre": "[À COMPLÉTER : titre de la prédication]",
-      "orateur": "[À COMPLÉTER : nom de la personne qui a prêché]",
-      "date": "",
-      "passage": "[À COMPLÉTER : passage biblique]",
-      "resume": "[À COMPLÉTER : résumé en deux ou trois phrases]",
+      "titre": {
+        "fr": "La paix au milieu de la tempête",
+        "en": "Peace in the storm"
+      },
+      "orateur": "Jean Exemple",
+      "date": "2026-12-27",
+      "passage": {
+        "fr": "Marc 4.35-41",
+        "en": "Mark 4:35-41"
+      },
+      "resume": {
+        "fr": "Comment garder confiance quand tout semble nous échapper.",
+        "en": "How to keep trusting when everything seems out of our hands."
+      },
       "audio": "",
       "video": ""
     },
     {
-      "titre": "[À COMPLÉTER : titre de la prédication]",
-      "orateur": "[À COMPLÉTER : nom de la personne qui a prêché]",
-      "date": "",
-      "passage": "[À COMPLÉTER : passage biblique]",
-      "resume": "[À COMPLÉTER : résumé en deux ou trois phrases]",
+      "titre": {
+        "fr": "Une lumière dans la nuit",
+        "en": "A light in the night"
+      },
+      "orateur": "Jean Exemple",
+      "date": "2026-12-20",
+      "passage": {
+        "fr": "Jean 1.1-14",
+        "en": "John 1:1-14"
+      },
+      "resume": {
+        "fr": "Le sens de Noël et l'espérance qu'il apporte aujourd'hui.",
+        "en": "The meaning of Christmas and the hope it brings today."
+      },
+      "audio": "",
+      "video": ""
+    },
+    {
+      "titre": {
+        "fr": "Apprendre à prier",
+        "en": "Learning to pray"
+      },
+      "orateur": "Jean Exemple",
+      "date": "2026-12-13",
+      "passage": {
+        "fr": "Matthieu 6.5-13",
+        "en": "Matthew 6:5-13"
+      },
+      "resume": {
+        "fr": "Les mots simples que Jésus nous a donnés pour parler à Dieu.",
+        "en": "The simple words Jesus gave us to speak with God."
+      },
       "audio": "",
       "video": ""
     }

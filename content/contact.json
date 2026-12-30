@@ -1,15 +1,39 @@
 {
-  "_aide": "Textes de la page Contact et accès. Les coordonnées (adresse, téléphone, courriel, carte) se trouvent dans site.json.",
-  "introduction": "Une question, une demande de prière ou l'envie de nous rendre visite ? Écrivez-nous ou venez nous rencontrer.",
+  "_aide": "Textes de la page Contact. Les coordonnées se trouvent dans « Coordonnées de l'église ».",
+  "introduction": {
+    "fr": "Une question ou l'envie de nous rendre visite ? Écrivez-nous ou venez nous rencontrer.",
+    "en": "A question, or thinking of visiting? Write to us or come and meet us."
+  },
   "visite": {
-    "titre": "Nous rendre visite",
-    "acces": "[À COMPLÉTER : informations pratiques (stationnement, transports en commun, accès pour les personnes à mobilité réduite)]"
+    "titre": {
+      "fr": "Nous rendre visite",
+      "en": "Visit us"
+    },
+    "acces": {
+      "fr": "Des places de stationnement sont disponibles devant l'église. L'entrée est de plain-pied.",
+      "en": "Parking is available in front of the church. The entrance has no steps."
+    }
   },
   "formulaire": {
-    "titre": "Nous contacter",
-    "introduction": "Tous les champs sont obligatoires.",
-    "confirmationTitre": "Message envoyé",
-    "confirmation": "Merci pour votre message. Nous vous répondrons dès que possible à l'adresse courriel indiquée."
+    "titre": {
+      "fr": "Nous contacter",
+      "en": "Contact us"
+    },
+    "introduction": {
+      "fr": "Tous les champs sont obligatoires.",
+      "en": "All fields are required."
+    },
+    "confirmationTitre": {
+      "fr": "Message envoyé",
+      "en": "Message sent"
+    },
+    "confirmation": {
+      "fr": "Merci pour votre message. Nous vous répondrons dès que possible à l'adresse courriel indiquée.",
+      "en": "Thank you for your message. We will reply as soon as possible to the email address you gave."
+    }
   },
-  "confidentialite": "Vos informations servent uniquement à répondre à votre message. [À COMPLÉTER : durée de conservation des messages et personne qui les lit]."
+  "confidentialite": {
+    "fr": "Votre message est lu uniquement par les responsables, sert à vous répondre et est supprimé au bout de 12 mois.",
+    "en": "Your message is read only by the church leaders, is used to reply to you and is deleted after 12 months."
+  }
 }

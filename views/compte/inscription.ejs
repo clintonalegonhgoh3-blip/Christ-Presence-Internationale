@@ -1,0 +1,21 @@
+<%- include('../partials/debut') %>
+<%- include('../partials/en-tete-page', { titre: t('Créer un compte'), introduction: t("Pour les membres de l'église. Un responsable confirmera ensuite votre inscription.") }) %>
+<div class="section">
+  <div class="conteneur etroit">
+    <form class="formulaire panneau" method="post" action="<%= lien('inscription') %>">
+      <% if (formulaire.erreurs.general) { %><p class="alerte alerte--erreur" role="alert"><%= formulaire.erreurs.general %></p><% } %>
+      <%- include('../partials/champ', { nom: 'nom', libelle: t('Prénom et nom'), max: 100, autocomplete: 'name', obligatoire: true, valeur: formulaire.valeurs.nom, erreur: formulaire.erreurs.nom }) %>
+      <%- include('../partials/champ', { nom: 'courriel', libelle: t('Adresse courriel'), type: 'email', max: 254, autocomplete: 'username', obligatoire: true, valeur: formulaire.valeurs.courriel, erreur: formulaire.erreurs.courriel }) %>
+      <%- include('../partials/champ', { nom: 'telephone', libelle: t('Téléphone (facultatif)'), type: 'tel', autocomplete: 'tel', valeur: formulaire.valeurs.telephone, erreur: formulaire.erreurs.telephone }) %>
+      <%- include('../partials/champ', { nom: 'mot_de_passe', libelle: t('Mot de passe'), type: 'password', autocomplete: 'new-password', obligatoire: true, aide: t('10 caractères minimum.'), erreur: formulaire.erreurs.mot_de_passe }) %>
+      <div class="champ-formulaire">
+        <label class="case"><input type="checkbox" name="accord" value="oui" required> <span><%= t("J'accepte que l'église enregistre ces informations pour gérer mon inscription.") %></span></label>
+        <% if (formulaire.erreurs.accord) { %><p class="champ-formulaire__erreur"><%= formulaire.erreurs.accord %></p><% } %>
+      </div>
+      <button class="bouton bouton--principal bouton--large" type="submit"><%= t('Créer mon compte') %></button>
+      <p class="formulaire__confidentialite"><a href="<%= lien('mentions-legales') %>"><%= t('Mentions légales et confidentialité') %></a></p>
+    </form>
+    <p><%= t('Déjà inscrit ?') %> <a href="<%= lien('connexion') %>"><%= t('Se connecter') %></a></p>
+  </div>
+</div>
+<%- include('../partials/fin') %>

@@ -1,0 +1,12 @@
+<%- include('debut') %>
+<form class="formulaire panneau etroit" method="post" action="/admin/<%= table %>/<%= id || 'nouveau' %>">
+  <p class="formulaire__intro">Si l'anglais est vide, le texte français s'affiche sur le site anglais.</p>
+  <% description.champs.forEach(function (c) { %>
+    <%- include('../partials/champ', { nom: c.nom, libelle: c.libelle, type: c.type === 'long' ? 'text' : c.type, long: c.type === 'long', max: c.max, obligatoire: c.obligatoire, aide: c.aide, valeur: formulaire.valeurs[c.nom], erreur: formulaire.erreurs[c.nom] }) %>
+  <% }) %>
+  <div class="groupe-boutons">
+    <button class="bouton bouton--principal" type="submit">Enregistrer</button>
+    <a class="bouton bouton--contour" href="/admin/<%= table %>">Annuler</a>
+  </div>
+</form>
+<%- include('fin') %>

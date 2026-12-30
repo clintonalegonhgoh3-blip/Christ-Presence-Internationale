@@ -1,0 +1,24 @@
+<%- include('debut') %>
+<p>Seuls les responsables voient cette page. Chaque élément est supprimé automatiquement au bout de 12 mois.</p>
+<% if (!lignes.length) { %><p class="message-vide"><%= textes.vide %></p><% } %>
+<ul class="admin__liste" role="list">
+  <% lignes.forEach(function (ligne) { %>
+    <li class="carte<% if (ligne.traite) { %> carte--faite<% } %>">
+      <p class="evenement__meta">
+        <strong><%= ligne.nom || 'Anonyme' %></strong> · <%= momentLisible(ligne.recu_le) %>
+        <% if (ligne.traite) { %> · <%= textes.fait %><% } %>
+      </p>
+      <p class="texte-recu"><%= boite === 'prieres' ? ligne.sujet : ligne.message %></p>
+      <% if (boite === 'messages') { %><p><a href="mailto:<%= encodeURIComponent(ligne.email).replace('%40', '@') %>"><%= ligne.email %></a></p><% } %>
+      <% if (ligne.contact) { %><p>À contacter : <%= ligne.contact %></p><% } %>
+      <div class="groupe-boutons">
+        <form method="post" action="/admin/<%= boite %>/<%= ligne.id %>/traite">
+          <input type="hidden" name="traite" value="<%= ligne.traite ? 'non' : 'oui' %>">
+          <button class="bouton bouton--contour" type="submit"><%= ligne.traite ? textes.defaire : textes.faire %></button>
+        </form>
+        <%- include('supprimer', { action: `/admin/${boite}/${ligne.id}/supprimer` }) %>
+      </div>
+    </li>
+  <% }) %>
+</ul>
+<%- include('fin') %>

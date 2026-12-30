@@ -7,25 +7,25 @@
         <h2 class="pied__nom" id="pied-titre-eglise"><%= site.nom %></h2>
         <p class="pied__slogan"><%- champ(site.slogan) %></p>
         <div class="groupe-boutons">
-          <a class="bouton bouton--clair" href="<%= lien('contact') %>#visite">Nous rendre visite</a>
-          <a class="bouton bouton--contour-clair" href="<%= lien('contact') %>#formulaire">Nous contacter</a>
+          <a class="bouton bouton--clair" href="<%= lien('contact') %>#visite"><%= t('Nous rendre visite') %></a>
+          <a class="bouton bouton--contour-clair" href="<%= lien('contact') %>#formulaire"><%= t('Nous contacter') %></a>
         </div>
       </section>
 
       <section class="pied__bloc" aria-labelledby="pied-titre-coordonnees">
-        <h2 class="pied__titre" id="pied-titre-coordonnees">Coordonnées</h2>
+        <h2 class="pied__titre" id="pied-titre-coordonnees"><%= t('Coordonnées') %></h2>
         <address class="pied__adresse">
           <%- champ(site.adresse.rue) %><br>
           <%- champ(site.adresse.codePostal) %> <%- champ(site.adresse.ville) %>
         </address>
         <p>
-          <span class="pied__libelle">Téléphone</span>
-          <% if (estRempli(site.telephone)) { %>
+          <span class="pied__libelle"><%= t('Téléphone') %></span>
+          <% if (estRempli(site.telephone) && !numeroProvisoire(site.telephone)) { %>
             <a href="<%= lienTelephone(site.telephone) %>"><%= site.telephone %></a>
           <% } else { %><%- champ(site.telephone) %><% } %>
         </p>
         <p>
-          <span class="pied__libelle">Courriel</span>
+          <span class="pied__libelle"><%= t('Courriel') %></span>
           <% if (estRempli(site.courriel)) { %>
             <a href="mailto:<%= site.courriel %>"><%= site.courriel %></a>
           <% } else { %><%- champ(site.courriel) %><% } %>
@@ -33,32 +33,32 @@
       </section>
 
       <nav class="pied__bloc" aria-labelledby="pied-titre-liens">
-        <h2 class="pied__titre" id="pied-titre-liens">Liens utiles</h2>
+        <h2 class="pied__titre" id="pied-titre-liens"><%= t('Liens utiles') %></h2>
         <ul class="pied__liens">
           <% menu.forEach(function (p) { %>
-            <li><a href="<%= lien(p.id) %>"><%= p.titreMenu %></a></li>
+            <li><a href="<%= lien(p.id) %>"><%= t(p.titreMenu) %></a></li>
           <% }) %>
-          <li><a href="<%= lien('mentions-legales') %>">Mentions légales et confidentialité</a></li>
+          <li><a href="<%= lien('installer') %>"><%= t("Installer l'application") %></a></li>
+          <li><a href="<%= lien('mentions-legales') %>"><%= t('Mentions légales et confidentialité') %></a></li>
         </ul>
       </nav>
 
-      <section class="pied__bloc" aria-labelledby="pied-titre-reseaux">
-        <h2 class="pied__titre" id="pied-titre-reseaux">Nous suivre</h2>
-        <ul class="pied__liens">
-          <% site.reseaux.forEach(function (reseau) { %>
-            <li>
-              <% if (estRempli(reseau.url)) { %>
-                <a href="<%= reseau.url %>" rel="noopener" target="_blank"><%= reseau.nom %></a>
-              <% } else { %><%- champ(reseau.nom) %><% } %>
-            </li>
-          <% }) %>
-        </ul>
-      </section>
+      <% const reseaux = site.reseaux.filter((reseau) => estRempli(reseau.url)); %>
+      <% if (reseaux.length) { %>
+        <section class="pied__bloc" aria-labelledby="pied-titre-reseaux">
+          <h2 class="pied__titre" id="pied-titre-reseaux"><%= t('Nous suivre') %></h2>
+          <ul class="pied__liens">
+            <% reseaux.forEach(function (reseau) { %>
+              <li><a href="<%= reseau.url %>" rel="noopener" target="_blank"><%= reseau.nom %></a></li>
+            <% }) %>
+          </ul>
+        </section>
+      <% } %>
     </div>
 
     <div class="conteneur pied__bas">
       <p>© <%= annee %> <%= site.nom %></p>
-      <p><a href="<%= lien('mentions-legales') %>">Mentions légales</a></p>
+      <p><a href="<%= lien('mentions-legales') %>"><%= t('Mentions légales') %></a></p>
     </div>
   </footer>
   <% (typeof scripts !== 'undefined' ? scripts : []).forEach(function (script) { %>

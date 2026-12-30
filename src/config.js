@@ -13,8 +13,16 @@ module.exports = {
   dossierPublic: path.join(racine, 'public'),
   dossierPartage: path.join(racine, 'shared'),
   dossierContenu: process.env.CONTENU_DIR || path.join(racine, 'content'),
-  fichierMessages: process.env.MESSAGES_FILE || path.join(racine, 'data', 'messages.json'),
-  // Nombre maximal de messages de contact par adresse IP sur la fenêtre ci-dessous.
+  urlBase: process.env.DATABASE_URL || '',
+  dossierBase: path.join(racine, 'data', 'base'),
+  // Nombre de serveurs intermédiaires entre le visiteur et l'application. Chez un
+  // hébergeur il y en a un : sans ce réglage, tous les visiteurs auraient la même adresse IP.
+  proxys: process.env.PROXYS === undefined ? (process.env.NODE_ENV === 'production' ? 1 : 0) : Number(process.env.PROXYS),
+  // Envois autorisés par visiteur et par formulaire toutes les 15 minutes.
   limiteMessages: Number(process.env.LIMITE_MESSAGES) || 5,
-  fenetreLimiteMs: 15 * 60 * 1000,
+  limiteConnexions: Number(process.env.LIMITE_CONNEXIONS) || 10,
+  fenetreLimiteMinutes: 15,
+  // Durée de conservation des messages et des demandes de prière. Si vous la changez,
+  // corrigez aussi la page Mentions légales.
+  conservationMois: 12,
 };

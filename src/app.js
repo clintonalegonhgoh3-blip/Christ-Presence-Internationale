@@ -1,19 +1,30 @@
 // Application Express.
 // Responsable : BACKEND.
 // L'application est créée par une fonction pour que les tests puissent en
-// lancer une copie avec leurs propres réglages (fichier de messages temporaire, etc.).
+// lancer une copie avec leur propre base de données.
 const express = require('express');
 const helmet = require('helmet');
 const config = require('./config');
-const routesPages = require('./routes/pages');
-const { creerRoutesContact } = require('./routes/contact');
-const { donneesPage } = require('./rendu');
+const { cheminDepuisAnglais } = require('./pages');
+const { traducteur } = require('./langue');
+const { afficher, memeOrigine } = require('./routes/outils');
+const { creerRoutesPages } = require('./routes/pages');
+const { creerRoutesFormulaires } = require('./routes/formulaires');
+const { creerRoutesCompte } = require('./routes/compte');
+const { creerRoutesAdmin } = require('./routes/admin');
 
-function creerApp(options = {}) {
+// options.base est obligatoire (voir src/base/index.js).
+function creerApp(options) {
+  const { base } = options;
+  const reglages = {
+    limiteMessages: options.limiteMessages || config.limiteMessages,
+    limiteConnexions: options.limiteConnexions || config.limiteConnexions,
+  };
   const app = express();
 
   app.set('view engine', 'ejs');
   app.set('views', config.dossierVues);
+  app.set('trust proxy', config.proxys);
   app.disable('x-powered-by');
 
   // En-têtes de sécurité HTTP (dont la politique de sécurité du contenu, CSP).
@@ -23,8 +34,8 @@ function creerApp(options = {}) {
         directives: {
           'default-src': ["'self'"],
           'script-src': ["'self'"],
-          'style-src': ["'self'", 'https://fonts.googleapis.com'],
-          'font-src': ["'self'", 'https://fonts.gstatic.com'],
+          'style-src': ["'self'"],
+          'font-src': ["'self'"],
           'img-src': ["'self'", 'data:'],
           'media-src': ["'self'", 'https:'],
           'frame-src': ['https://www.openstreetmap.org'],
@@ -37,25 +48,47 @@ function creerApp(options = {}) {
 
   app.use(express.static(config.dossierPublic));
   app.use('/js/shared', express.static(config.dossierPartage));
+
+  // /en/about → page « /a-propos » en anglais.
+  app.use((req, res, next) => {
+    req.langue = 'fr';
+    if (req.path === '/en' || req.path.startsWith('/en/')) {
+      req.langue = 'en';
+      const recherche = req.url.slice(req.path.length);
+      req.url = cheminDepuisAnglais(req.path.slice(3) || '/') + recherche;
+    }
+    next();
+  });
+
+  app.use(memeOrigine);
+  // L'éditeur de textes envoie une page entière : sa limite est plus haute.
+  app.use('/admin/textes', express.urlencoded({ extended: false, limit: '300kb' }));
   app.use(express.urlencoded({ extended: false, limit: '20kb' }));
   app.use(express.json({ limit: '20kb' }));
 
-  app.use(routesPages);
-  app.use(creerRoutesContact(options));
+  app.use(creerRoutesPages(base));
+  app.use(creerRoutesFormulaires(base, reglages));
+  app.use(creerRoutesCompte(base, reglages));
+  app.use('/admin', creerRoutesAdmin(base));
 
   // Page introuvable
-  app.use((req, res) => {
-    res.status(404).render('404', donneesPage('accueil', { extra: { titrePage: 'Page introuvable', pageActive: null } }));
+  app.use((req, res, next) => {
+    afficher(base, req, res.status(404), 'accueil', '404', { titrePage: traducteur(req.langue)('Page introuvable'), pageActive: null }).catch(next);
   });
 
-  // Erreur serveur
+  // Erreurs
   // eslint-disable-next-line no-unused-vars
   app.use((erreur, req, res, next) => {
-    console.error(erreur);
-    if (req.path.startsWith('/api/')) {
-      return res.status(500).json({ ok: false, erreur: 'Une erreur est survenue sur le serveur. Réessayez plus tard.' });
-    }
-    return res.status(500).send('Une erreur est survenue sur le serveur. Réessayez plus tard.');
+    const t = traducteur(req.langue);
+    // Requête illisible ou trop grosse : c'est l'envoi qui est en cause, pas le serveur.
+    const statut = erreur.status >= 400 && erreur.status < 500 ? erreur.status : 500;
+    // On n'écrit jamais le contenu envoyé dans les journaux (données personnelles).
+    if (statut === 500) console.error(erreur.stack);
+    const texte = statut === 500
+      ? t('Une erreur est survenue sur le serveur. Réessayez plus tard.')
+      : t('Cette demande n’a pas pu être lue.');
+    if (req.path.startsWith('/api/')) return res.status(statut).json({ ok: false, erreur: texte });
+    return res.status(statut).type('text').send(texte);
   });
 
   return app;

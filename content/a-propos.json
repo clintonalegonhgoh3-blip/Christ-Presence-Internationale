@@ -1,60 +1,128 @@
 {
   "_aide": "Textes de la page À propos.",
-  "introduction": "[À COMPLÉTER : phrase d'introduction de la page À propos]",
+  "introduction": {
+    "fr": "Découvrez notre histoire, ce que nous croyons important et les personnes qui servent l'église.",
+    "en": "Discover our story, what matters to us and the people who serve the church."
+  },
   "histoire": {
-    "titre": "Notre histoire",
+    "titre": {
+      "fr": "Notre histoire",
+      "en": "Our story"
+    },
     "paragraphes": [
-      "[À COMPLÉTER : quand, où et comment l'église a été fondée]",
-      "[À COMPLÉTER : les étapes importantes de son parcours jusqu'à aujourd'hui]"
+      {
+        "fr": "L'église est née d'un petit groupe de prière qui se réunissait dans une maison de Lomé.",
+        "en": "The church grew out of a small prayer group that met in a house in Lomé."
+      },
+      {
+        "fr": "Au fil des années, le groupe a grandi et s'est installé dans un lieu de culte ouvert à tous.",
+        "en": "Over the years the group grew and moved into a place of worship open to everyone."
+      }
     ]
   },
   "vision": {
-    "titre": "Notre vision",
-    "texte": "[À COMPLÉTER : la vision de l'église en 2 ou 3 phrases]",
+    "titre": {
+      "fr": "Notre vision",
+      "en": "Our vision"
+    },
+    "texte": {
+      "fr": "Faire connaître l'amour de Christ et aider chacun à grandir dans la foi.",
+      "en": "To make the love of Christ known and help everyone grow in faith."
+    },
     "verset": {
-      "_aide": "Facultatif. Laissez texte et reference vides (\"\") pour ne pas afficher de verset.",
-      "texte": "[À COMPLÉTER : verset biblique qui résume la vision]",
-      "reference": "[À COMPLÉTER : référence du verset (livre chapitre:verset)]"
+      "_aide": "Facultatif : laissez vide pour ne pas afficher de verset.",
+      "texte": {
+        "fr": "Allez, faites de toutes les nations des disciples.",
+        "en": "Go ye therefore, and teach all nations."
+      },
+      "reference": {
+        "fr": "Matthieu 28.19 (Louis Segond 1910)",
+        "en": "Matthew 28:19 (King James Version)"
+      }
     }
   },
   "valeurs": {
-    "titre": "Nos valeurs",
+    "titre": {
+      "fr": "Nos valeurs",
+      "en": "Our values"
+    },
     "liste": [
       {
-        "nom": "[À COMPLÉTER : valeur n° 1]",
-        "description": "[À COMPLÉTER : ce que cette valeur signifie concrètement pour l'église]"
+        "nom": {
+          "fr": "La prière",
+          "en": "Prayer"
+        },
+        "description": {
+          "fr": "Nous confions tout à Dieu, ensemble et chacun chez soi.",
+          "en": "We bring everything to God, together and at home."
+        }
       },
       {
-        "nom": "[À COMPLÉTER : valeur n° 2]",
-        "description": "[À COMPLÉTER : ce que cette valeur signifie concrètement pour l'église]"
+        "nom": {
+          "fr": "L'accueil",
+          "en": "Welcome"
+        },
+        "description": {
+          "fr": "Chaque personne est reçue avec respect, d'où qu'elle vienne.",
+          "en": "Everyone is received with respect, wherever they come from."
+        }
       },
       {
-        "nom": "[À COMPLÉTER : valeur n° 3]",
-        "description": "[À COMPLÉTER : ce que cette valeur signifie concrètement pour l'église]"
+        "nom": {
+          "fr": "Le service",
+          "en": "Service"
+        },
+        "description": {
+          "fr": "Nous aidons concrètement nos familles, nos voisins et notre ville.",
+          "en": "We give practical help to our families, our neighbours and our city."
+        }
       }
     ]
   },
   "equipe": {
-    "titre": "L'équipe",
-    "introduction": "[À COMPLÉTER : phrase de présentation de l'équipe]",
+    "titre": {
+      "fr": "L'équipe",
+      "en": "Our team"
+    },
+    "introduction": {
+      "fr": "Des personnes à votre écoute.",
+      "en": "People who are here to listen."
+    },
     "membres": [
       {
-        "_aide": "photo : nom d'un fichier placé dans public/img/equipe/ (exemple : equipe/prenom.jpg). Laissez \"\" pour afficher les initiales. Demandez l'accord de chaque personne avant de publier sa photo.",
-        "nom": "[À COMPLÉTER : prénom et nom]",
-        "role": "[À COMPLÉTER : rôle dans l'église]",
-        "presentation": "[À COMPLÉTER : présentation en une ou deux phrases]",
+        "nom": "Jean Exemple",
+        "role": {
+          "fr": "Pasteur",
+          "en": "Pastor"
+        },
+        "presentation": {
+          "fr": "Il conduit les cultes et l'enseignement biblique.",
+          "en": "He leads the services and Bible teaching."
+        },
         "photo": ""
       },
       {
-        "nom": "[À COMPLÉTER : prénom et nom]",
-        "role": "[À COMPLÉTER : rôle dans l'église]",
-        "presentation": "[À COMPLÉTER : présentation en une ou deux phrases]",
+        "nom": "Marie Exemple",
+        "role": {
+          "fr": "Responsable de la prière",
+          "en": "Prayer leader"
+        },
+        "presentation": {
+          "fr": "Elle coordonne les temps de prière de la semaine.",
+          "en": "She coordinates the weekly prayer times."
+        },
         "photo": ""
       },
       {
-        "nom": "[À COMPLÉTER : prénom et nom]",
-        "role": "[À COMPLÉTER : rôle dans l'église]",
-        "presentation": "[À COMPLÉTER : présentation en une ou deux phrases]",
+        "nom": "Paul Exemple",
+        "role": {
+          "fr": "Responsable de la jeunesse",
+          "en": "Youth leader"
+        },
+        "presentation": {
+          "fr": "Il anime les rencontres des jeunes.",
+          "en": "He runs the youth meetings."
+        },
         "photo": ""
       }
     ]

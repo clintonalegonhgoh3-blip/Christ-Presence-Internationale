@@ -1,17 +1,17 @@
 <%# Page Horaires et activités. Responsable : FRONTEND 2 %>
 <%- include('partials/debut') %>
-<%- include('partials/en-tete-page', { titre: 'Horaires et activités', introduction: contenu.introduction }) %>
+<%- include('partials/en-tete-page', { titre: t('Horaires et activités'), introduction: contenu.introduction }) %>
 
-<nav class="sommaire conteneur" aria-label="Sur cette page">
-  <a href="#cultes">Cultes</a>
-  <a href="#groupes">Groupes et rencontres</a>
-  <a href="#evenements">Événements à venir</a>
+<nav class="sommaire conteneur" aria-label="<%= t('Sur cette page') %>">
+  <a href="#cultes"><%= t('Cultes') %></a>
+  <a href="#groupes"><%= t('Groupes et rencontres') %></a>
+  <a href="#evenements"><%= t('Événements à venir') %></a>
 </nav>
 
 <section class="section" id="cultes" aria-labelledby="cultes-titre">
   <div class="conteneur">
     <div class="section__entete">
-      <h2 class="titre-section" id="cultes-titre">Cultes</h2>
+      <h2 class="titre-section" id="cultes-titre"><%= t('Cultes') %></h2>
     </div>
     <ul class="horaires" role="list">
       <% contenu.cultes.forEach(function (culte) { %>
@@ -34,15 +34,15 @@
 <section class="section section--bande" id="groupes" aria-labelledby="groupes-titre">
   <div class="conteneur">
     <div class="section__entete">
-      <h2 class="titre-section" id="groupes-titre">Groupes et rencontres</h2>
+      <h2 class="titre-section" id="groupes-titre"><%= t('Groupes et rencontres') %></h2>
     </div>
     <ul class="grille-cartes" role="list">
       <% contenu.groupes.forEach(function (groupe) { %>
         <li class="carte">
           <h3 class="carte__titre"><%- champ(groupe.nom) %></h3>
           <dl class="infos">
-            <div><dt>Pour qui</dt><dd><%- champ(groupe.public) %></dd></div>
-            <div><dt>Quand</dt><dd><%- champ(groupe.frequence) %></dd></div>
+            <div><dt><%= t('Pour qui') %></dt><dd><%- champ(groupe.public) %></dd></div>
+            <div><dt><%= t('Quand') %></dt><dd><%- champ(groupe.frequence) %></dd></div>
           </dl>
           <p><%- champ(groupe.description) %></p>
         </li>
@@ -54,7 +54,7 @@
 <section class="section" id="evenements" aria-labelledby="evenements-titre">
   <div class="conteneur">
     <div class="section__entete">
-      <h2 class="titre-section" id="evenements-titre">Événements à venir</h2>
+      <h2 class="titre-section" id="evenements-titre"><%= t('Événements à venir') %></h2>
     </div>
     <%- include('partials/liste-evenements', { liste: evenements }) %>
   </div>
@@ -63,12 +63,12 @@
 <section class="appel" aria-labelledby="appel-titre">
   <div class="conteneur appel__interieur">
     <div class="appel__texte">
-      <h2 class="appel__titre" id="appel-titre">Envie de venir nous voir ?</h2>
-      <p>Retrouvez l'adresse, le plan d'accès et nos coordonnées.</p>
+      <h2 class="appel__titre" id="appel-titre"><%= t('Envie de venir nous voir ?') %></h2>
+      <p><%= t("Retrouvez l'adresse, le plan d'accès et nos coordonnées.") %></p>
     </div>
     <div class="groupe-boutons">
-      <a class="bouton bouton--principal" href="<%= lien('contact') %>#visite">Nous rendre visite</a>
-      <a class="bouton bouton--contour" href="<%= lien('contact') %>#formulaire">Nous contacter</a>
+      <a class="bouton bouton--principal" href="<%= lien('contact') %>#visite"><%= t('Nous rendre visite') %></a>
+      <a class="bouton bouton--contour" href="<%= lien('contact') %>#formulaire"><%= t('Nous contacter') %></a>
     </div>
   </div>
 </section>
