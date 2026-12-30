@@ -3,7 +3,7 @@
 Site et application de l'église, en français et en anglais (`/en`), installable sur iPhone et Android depuis le navigateur. Première version prévue le **30 janvier 2027**.
 
 **Ouvert à tous :** Accueil · À propos · Activités · Enseignements · Prière · Dons · Contact · Installer l'application · Mentions légales.
-**Avec un compte :** Mon espace (membres) et `/admin` (responsables : prières, messages, membres, événements, prédications, textes du site).
+**Avec un compte :** Mon espace (membres) et l'espace des responsables ( prières, messages, membres, événements, prédications, textes du site).
 
 Les informations de l'église sont pour l'instant **inventées** (« Exemple », numéros à zéros). Un bandeau le signale sur tout le site.
 
@@ -29,7 +29,7 @@ Les informations de l'église sont pour l'instant **inventées** (« Exemple »,
    ```bash
    npm run responsable -- "Prénom Nom" adresse@exemple.com
    ```
-   Relancer le site, puis ouvrir le lien affiché pour choisir le mot de passe. Les autres responsables se nomment ensuite dans `/admin/membres`.
+   Relancer le site, puis ouvrir le lien affiché pour choisir le mot de passe. Les autres responsables se nomment ensuite dans Membres.
 
 ## 2. Commandes utiles
 
@@ -63,11 +63,11 @@ Chaque membre a « ses » fichiers : cela évite que deux personnes modifient le
 
 ## 4. Modifier le contenu
 
-**Le plus simple : `/admin`.** Les responsables modifient en ligne les textes, les coordonnées, les numéros de don, les événements et les prédications, dans les deux langues. Si l'anglais est vide, le français s'affiche.
+**Le plus simple : l'espace des responsables.** Les responsables modifient en ligne les textes, les coordonnées, les numéros de don, les événements et les prédications, dans les deux langues. Si l'anglais est vide, le français s'affiche.
 
 Les fichiers de `content/` sont la **version de départ** :
 
-- Dès qu'une rubrique est enregistrée dans `/admin/textes`, c'est la version en ligne qui compte : modifier son fichier ne change plus le site.
+- Dès qu'une rubrique est enregistrée dans Textes du site, c'est la version en ligne qui compte : modifier son fichier ne change plus le site.
 - Les événements et prédications de `content/` sont copiés une seule fois, à la création de la base.
 - Les textes traduits ont la forme `{ "fr": "…", "en": "…" }`. Les clés qui commencent par `_` sont des notes.
 
@@ -95,7 +95,9 @@ Les tests se lancent aussi automatiquement sur GitHub à chaque *pull request* (
 
 - **Base de données** : PostgreSQL en ligne (`DATABASE_URL`), PostgreSQL embarqué (PGlite) sur un ordinateur et dans les tests. La structure est dans `netlify/database/migrations/` : pour la changer, ajouter un nouveau dossier daté, ne jamais modifier une migration déjà appliquée.
 - **Langues** : les phrases fixes sont écrites en français dans le code, `t('Menu')`, et traduites dans `locales/en.json`. Un test échoue si une traduction manque.
-- **Comptes** : mots de passe hachés (scrypt), session de 30 jours dans un cookie. Le site n'envoie pas de courriel : en cas d'oubli, un responsable crée un lien à usage unique et l'envoie lui-même.
+- **Comptes** : mots de passe hachés (scrypt), session de 30 jours dans un cookie (responsables : 2 heures sans activité, 24 heures au plus). Le site n'envoie pas de courriel : en cas d'oubli, un responsable crée un lien à usage unique et l'envoie lui-même.
+- **Espace des responsables** : `/admin` sur un ordinateur. En ligne, son adresse est secrète (variable `ADRESSE_ADMIN`, 12 à 60 lettres minuscules, chiffres ou tirets) et ne doit apparaître ni dans ce dépôt ni dans une *issue*. Un responsable n'a pas besoin de la retenir : il se connecte sur `/connexion` et y est conduit. Après le mot de passe, il donne un code à 6 chiffres (TOTP, `src/services/code.js`) ou un code de secours. Les actions graves redemandent le mot de passe et toutes les modifications sont notées dans le journal, 12 mois.
+- **Responsable bloqué** (téléphone et codes de secours perdus) : un autre responsable remet son code à zéro depuis Membres. S'il est seul, lancer `npm run responsable` avec `DATABASE_URL` : son code et son mot de passe se refont avec le lien affiché.
 - **Formulaires** : ils fonctionnent sans JavaScript. Protections : 5 envois par 15 minutes et par visiteur, champ piège anti-robots, refus des envois venant d'un autre site.
 - **Dons** : la page affiche les numéros de l'église, aucun paiement ne passe par le site. Un numéro composé de zéros est considéré comme provisoire et n'est jamais affiché.
 - **Application** : `public/sw.js` garde les pages publiques déjà vues pour une lecture sans connexion. Les pages liées à un compte ne sont jamais gardées. Après une suppression de fichier dans `public/`, vérifier la liste `DE_BASE`.
@@ -108,6 +110,6 @@ Les tests se lancent aussi automatiquement sur GitHub à chaque *pull request* (
 
 ## 8. Mise en ligne
 
-L'application a besoin d'un hébergeur Node.js 22 et d'une base PostgreSQL. Variables : voir `.env.example`. En production, le serveur refuse de démarrer sans `DATABASE_URL`, pour ne jamais perdre de données en silence. Le site doit être servi en HTTPS, sinon la connexion ne fonctionne pas.
+L'application a besoin d'un hébergeur Node.js 22 et d'une base PostgreSQL. Variables : voir `.env.example`. En production, le serveur refuse de démarrer sans `ADRESSE_ADMIN` ni `DATABASE_URL`, pour ne jamais perdre de données en silence. Le site doit être servi en HTTPS, sinon la connexion ne fonctionne pas.
 
-**Netlify** (site d'essai) : l'application tourne sur Netlify Server (accès anticipé, `netlify/server/index.mjs`) avec Netlify Database. Netlify applique les migrations avant chaque mise en ligne. Au tout premier démarrage, la variable secrète `PREMIER_ACCES` ouvre `/activer?jeton=<sa valeur>` pour choisir le mot de passe du premier responsable (adresse de connexion `responsable@eglise.example`, à changer ensuite dans `/admin/membres`). Ce lien cesse de fonctionner dès qu'il a servi.
+**Netlify** (site d'essai) : l'application tourne sur Netlify Server (accès anticipé, `netlify/server/index.mjs`) avec Netlify Database. Netlify applique les migrations avant chaque mise en ligne. Au tout premier démarrage, la variable secrète `PREMIER_ACCES` ouvre `/activer?jeton=<sa valeur>` pour choisir le mot de passe du premier responsable (adresse de connexion `responsable@eglise.example`, à changer ensuite dans Membres, ou avec la variable `PREMIERE_ADRESSE`). Ce lien cesse de fonctionner dès qu'il a servi.

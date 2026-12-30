@@ -1,0 +1,38 @@
+<%- include('../partials/debut') %>
+<%- include('../partials/en-tete-page', { titre: secours ? t('Vos codes de secours') : t('Code de connexion'), introduction: membre.nom }) %>
+<div class="section">
+  <div class="conteneur etroit">
+    <% if (secours) { %>
+      <div class="panneau formulaire">
+        <p class="alerte alerte--succes" role="status"><%= t('Le code à 6 chiffres est installé.') %></p>
+        <p><strong><%= t('Notez ces codes sur papier, maintenant. Ils ne seront plus affichés.') %></strong> <%= t('Si vous perdez votre téléphone, chacun permet de se connecter une seule fois à la place du code à 6 chiffres.') %></p>
+        <ul class="codes-secours" role="list"><% secours.forEach(function (code) { %><li><%= code %></li><% }) %></ul>
+        <button class="bouton bouton--contour" type="button" data-copier="<%= secours.join('\n') %>" data-copie="<%= t('Codes copiés') %>" hidden><%= t('Copier les codes') %></button>
+        <a class="bouton bouton--principal bouton--large" href="<%= suite %>"><%= t('J’ai noté mes codes, continuer') %></a>
+      </div>
+    <% } else { %>
+      <form class="formulaire panneau" method="post" action="<%= lien('code') %>">
+        <% if (installation) { %>
+          <p><%= t('Pour protéger les prières et les données des membres, chaque responsable se connecte avec un code qui change toutes les 30 secondes.') %></p>
+          <ol class="etapes-code">
+            <li><%= t('Installez une application de codes sur votre téléphone, par exemple Google Authenticator. Elle est gratuite.') %></li>
+            <li>
+              <%= t('Si vous lisez cette page sur ce téléphone, ouvrez l’application avec ce bouton :') %>
+              <p><a class="bouton bouton--contour" href="<%= installation.url %>"><%= t('Ajouter à mon application') %></a></p>
+              <%= t('Sinon, scannez cette image avec l’application :') %>
+              <p><img class="code-qr" src="<%= installation.qr %>" width="220" height="220" alt="<%= t('QR code à scanner avec l’application de codes') %>"></p>
+              <%= t('Ou saisissez cette clé dans l’application :') %> <strong class="admin__lien"><%= installation.cle %></strong>
+            </li>
+            <li><%= t('Saisissez ci-dessous le code à 6 chiffres affiché par l’application.') %></li>
+          </ol>
+        <% } else { %>
+          <p><%= t('Ouvrez votre application de codes et saisissez les 6 chiffres affichés pour cette église.') %></p>
+        <% } %>
+        <%- include('../partials/champ', { nom: 'code', libelle: t('Code'), max: 20, autocomplete: 'one-time-code', obligatoire: true, erreur: formulaire.erreurs.code, aide: installation ? '' : t('Téléphone perdu ? Saisissez un de vos codes de secours.') }) %>
+        <button class="bouton bouton--principal bouton--large" type="submit"><%= t('Valider') %></button>
+      </form>
+      <% if (!installation) { %><p><%= t('Ni téléphone ni codes de secours ? Demandez à un autre responsable de remettre votre code à zéro.') %></p><% } %>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/fin', { scripts: ['js/copier.js'] }) %>

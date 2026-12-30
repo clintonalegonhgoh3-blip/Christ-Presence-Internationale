@@ -1,17 +1,17 @@
 <%- include('debut') %>
 <div class="admin__outils">
-  <form class="recherche" method="get" action="/admin/membres" role="search">
+  <form class="recherche" method="get" action="<%= admin %>/membres" role="search">
     <label class="visuellement-cache" for="recherche">Rechercher un membre</label>
     <input id="recherche" name="q" type="search" value="<%= recherche %>" placeholder="Nom, courriel ou téléphone">
     <button class="bouton bouton--contour" type="submit">Rechercher</button>
   </form>
-  <a class="bouton bouton--principal" href="/admin/membres/nouveau">Ajouter un membre</a>
+  <a class="bouton bouton--principal" href="<%= admin %>/membres/nouveau">Ajouter un membre</a>
 </div>
 <% if (!lignes.length) { %><p class="message-vide">Aucun membre trouvé.</p><% } %>
 <ul class="admin__liste" role="list">
   <% lignes.forEach(function (m) { %>
     <li class="carte">
-      <h2 class="carte__titre"><a href="/admin/membres/<%= m.id %>"><%= m.nom %></a></h2>
+      <h2 class="carte__titre"><a href="<%= admin %>/membres/<%= m.id %>"><%= m.nom %></a></h2>
       <p class="evenement__meta"><%= [m.courriel, m.telephone].filter(Boolean).join(' · ') || 'Aucune coordonnée' %></p>
       <% if (m.role === 'responsable' || m.statut === 'a_confirmer') { %>
         <p>

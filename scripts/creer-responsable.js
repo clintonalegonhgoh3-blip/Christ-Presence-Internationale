@@ -18,6 +18,8 @@ async function principal() {
   try {
     const membre = (await comptes.trouverParCourriel(base, valeurs.courriel)) || (await comptes.creerMembre(base, valeurs));
     await base.requete("update membres set role = 'responsable', statut = 'confirme' where id = $1", [membre.id]);
+    // Répare aussi l'accès d'un responsable qui a perdu son téléphone et ses codes de secours.
+    await comptes.oublierCode(base, membre.id);
     const jeton = await comptes.creerActivation(base, membre.id);
     const site = (process.env.ADRESSE_SITE || `http://localhost:${config.port}`).replace(/\/$/, '');
     console.log(`${membre.nom} est responsable. Lien pour choisir son mot de passe (7 jours, une seule fois) :\n${site}/activer?jeton=${jeton}`);

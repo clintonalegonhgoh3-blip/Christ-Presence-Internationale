@@ -1,0 +1,2 @@
+<%# Mot de passe redemandé avant une action grave. Facultatifs : prefixe, erreur, aide, facultatif. %>
+<%- include('../partials/champ', { nom: 'mot_de_passe_actuel', prefixe: locals.prefixe, libelle: 'Votre mot de passe', type: 'password', autocomplete: 'current-password', obligatoire: !locals.facultatif, aide: locals.aide, erreur: locals.erreur }) %>
