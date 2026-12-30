@@ -1,25 +1,36 @@
 <%# Début commun à toutes les pages : <head>, lien d'évitement, en-tête et menu. Responsable : FRONTEND 1 %>
+<%
+  const privee = ['connexion', 'inscription', 'activer', 'espace', 'admin'].includes(page.id);
+  const autreLangue = langue === 'fr' ? 'en' : 'fr';
+%>
 <!doctype html>
-<html lang="fr" class="sans-js">
+<html lang="<%= langue %>" class="sans-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title><%= titrePage %></title>
   <meta name="description" content="<%= descriptionPage %>">
+  <% if (privee) { %><meta name="robots" content="noindex"><% } %>
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121428" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="<%= ressource('img/favicon.svg') %>" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap">
+  <link rel="apple-touch-icon" href="<%= ressource('img/icone-apple.png') %>">
+  <% if (!statique) { %><link rel="manifest" href="/<%= langue === 'en' ? 'manifest-en' : 'manifest' %>.webmanifest"><% } %>
+  <link rel="stylesheet" href="<%= ressource('css/polices.css') %>">
   <link rel="stylesheet" href="<%= ressource('css/base.css') %>">
   <link rel="stylesheet" href="<%= ressource('css/mise-en-page.css') %>">
   <link rel="stylesheet" href="<%= ressource('css/composants.css') %>">
   <link rel="stylesheet" href="<%= ressource('css/pages.css') %>">
+  <% if (privee) { %><link rel="stylesheet" href="<%= ressource('css/espace.css') %>"><% } %>
   <script src="<%= ressource('js/menu.js') %>"></script>
+  <% if (!statique) { %><script src="/js/application.js" defer></script><% } %>
 </head>
 <body>
-  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <a class="lien-evitement" href="#contenu"><%= t('Aller au contenu') %></a>
+
+  <% if (site.contenuProvisoire) { %>
+    <p class="bandeau-provisoire"><%= t("Site en préparation : les noms, adresses, dates et numéros affichés sont des exemples.") %></p>
+  <% } %>
 
   <header class="entete">
     <div class="conteneur entete__barre">
@@ -34,16 +45,21 @@
 
       <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu-principal">
         <span class="menu-bouton__icone" aria-hidden="true"><span></span></span>
-        <span class="menu-bouton__texte">Menu</span>
+        <span class="menu-bouton__texte"><%= t('Menu') %></span>
       </button>
 
-      <nav id="menu-principal" class="menu" aria-label="Menu principal">
+      <nav id="menu-principal" class="menu" aria-label="<%= t('Menu principal') %>">
         <ul class="menu__liste">
           <% menu.forEach(function (p) { %>
-            <li><a class="menu__lien" href="<%= lien(p.id) %>"<% if (p.id === pageActive) { %> aria-current="page"<% } %>><%= p.titreMenu %></a></li>
+            <li><a class="menu__lien" href="<%= lien(p.id) %>"<% if (p.id === pageActive) { %> aria-current="page"<% } %>><%= t(p.titreMenu) %></a></li>
           <% }) %>
+          <% if (page.id !== 'admin') { %>
+            <li><a class="menu__lien menu__langue" href="<%= lienDans(page.id, autreLangue) %>" lang="<%= autreLangue %>" hreflang="<%= autreLangue %>"><%= autreLangue === 'en' ? 'English' : 'Français' %></a></li>
+          <% } %>
         </ul>
-        <a class="bouton bouton--principal menu__action" href="<%= lien('contact') %>#visite">Nous rendre visite</a>
+        <% if (!statique) { %>
+          <a class="bouton bouton--principal menu__action" href="<%= lien('espace') %>"><%= t('Mon espace') %></a>
+        <% } %>
       </nav>
     </div>
   </header>

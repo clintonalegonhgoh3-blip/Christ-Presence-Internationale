@@ -1,0 +1,51 @@
+<%- include('debut') %>
+<% if (lienActivation) { %>
+  <div class="alerte alerte--succes" role="status">
+    <p>Envoyez ce lien à <%= membre.nom %>, et à personne d'autre. Il permet de choisir un mot de passe, une seule fois, pendant 7 jours.</p>
+    <p class="admin__lien"><%= lienActivation %></p>
+    <button class="bouton bouton--contour" type="button" data-copier="<%= lienActivation %>" data-copie="Lien copié" hidden>Copier le lien</button>
+  </div>
+<% } %>
+<form class="formulaire panneau etroit" method="post" action="/admin/membres/<%= membre ? membre.id : 'nouveau' %>">
+  <%- include('../partials/champ', { nom: 'nom', libelle: 'Prénom et nom', max: 100, obligatoire: true, valeur: formulaire.valeurs.nom, erreur: formulaire.erreurs.nom }) %>
+  <%- include('../partials/champ', { nom: 'courriel', libelle: 'Adresse courriel', type: 'email', max: 254, valeur: formulaire.valeurs.courriel, erreur: formulaire.erreurs.courriel, aide: 'Nécessaire seulement si la personne doit se connecter.' }) %>
+  <%- include('../partials/champ', { nom: 'telephone', libelle: 'Téléphone', type: 'tel', valeur: formulaire.valeurs.telephone, erreur: formulaire.erreurs.telephone }) %>
+  <div class="champ-formulaire">
+    <label for="langue">Langue préférée</label>
+    <select id="langue" name="langue">
+      <option value="fr">Français</option>
+      <option value="en"<% if (formulaire.valeurs.langue === 'en') { %> selected<% } %>>Anglais</option>
+    </select>
+  </div>
+  <% if (membre) { %>
+    <div class="champ-formulaire">
+      <label for="statut">Inscription</label>
+      <select id="statut" name="statut">
+        <option value="a_confirmer">À confirmer</option>
+        <option value="confirme"<% if (formulaire.valeurs.statut === 'confirme') { %> selected<% } %>>Confirmée</option>
+      </select>
+    </div>
+    <div class="champ-formulaire">
+      <label for="role">Accès</label>
+      <select id="role" name="role" aria-describedby="aide-role">
+        <option value="membre">Membre : son profil uniquement</option>
+        <option value="responsable"<% if (formulaire.valeurs.role === 'responsable') { %> selected<% } %>>Responsable : tout cet espace</option>
+      </select>
+      <p class="champ-formulaire__aide" id="aide-role">Un responsable lit les prières et les messages, et peut modifier tous les comptes.</p>
+      <% if (formulaire.erreurs.role) { %><p class="champ-formulaire__erreur"><%= formulaire.erreurs.role %></p><% } %>
+    </div>
+  <% } %>
+  <div class="groupe-boutons">
+    <button class="bouton bouton--principal" type="submit">Enregistrer</button>
+    <a class="bouton bouton--contour" href="/admin/membres">Retour à la liste</a>
+  </div>
+</form>
+<% if (membre) { %>
+  <section class="panneau etroit admin__bloc">
+    <h2 class="carte__titre">Connexion</h2>
+    <p><%= membre.mot_de_passe ? 'Cette personne a choisi un mot de passe. En cas d’oubli, créez un lien pour qu’elle en choisisse un nouveau.' : 'Cette personne ne peut pas encore se connecter. Créez un lien pour qu’elle choisisse son mot de passe.' %></p>
+    <form method="post" action="/admin/membres/<%= membre.id %>/lien"><button class="bouton bouton--contour" type="submit">Créer un lien de connexion</button></form>
+    <%- include('supprimer', { action: `/admin/membres/${membre.id}/supprimer` }) %>
+  </section>
+<% } %>
+<%- include('fin', { scripts: ['js/copier.js'] }) %>

@@ -1,42 +1,95 @@
 {
   "_aide": "Textes de la page d'accueil.",
-  "_statut": "Les textes sans [À COMPLÉTER] sont des textes provisoires génériques : à relire et valider par les responsables de l'église.",
   "hero": {
-    "surtitre": "Bienvenue",
-    "titre": "Soyez les bienvenus à Christ Présence Internationale",
-    "texte": "Que vous veniez pour la première fois ou que vous nous connaissiez déjà, nous serons heureux de vous accueillir."
+    "surtitre": {
+      "fr": "Bienvenue",
+      "en": "Welcome"
+    },
+    "titre": {
+      "fr": "Soyez les bienvenus à Christ Présence Internationale",
+      "en": "Welcome to Christ Présence Internationale"
+    },
+    "texte": {
+      "fr": "Que vous veniez pour la première fois ou que vous nous connaissiez déjà, nous serons heureux de vous accueillir.",
+      "en": "Whether it is your first time or you already know us, we will be glad to welcome you."
+    }
   },
   "verset": {
-    "texte": "Car là où deux ou trois sont assemblés en mon nom, je suis au milieu d'eux.",
-    "reference": "Matthieu 18.20 (Louis Segond 1910)"
+    "texte": {
+      "fr": "Car là où deux ou trois sont assemblés en mon nom, je suis au milieu d'eux.",
+      "en": "For where two or three are gathered together in my name, there am I in the midst of them."
+    },
+    "reference": {
+      "fr": "Matthieu 18.20 (Louis Segond 1910)",
+      "en": "Matthew 18:20 (King James Version)"
+    }
   },
   "presentation": {
-    "titre": "Qui sommes-nous ?",
+    "titre": {
+      "fr": "Qui sommes-nous ?",
+      "en": "Who are we?"
+    },
     "paragraphes": [
-      "[À COMPLÉTER : présentation de l'église en 2 ou 3 phrases (qui vous êtes, ce que vous vivez ensemble)]",
-      "[À COMPLÉTER : à qui s'adresse l'église (familles, jeunes, étudiants…)]"
+      {
+        "fr": "Christ Présence Internationale est une communauté chrétienne du Togo. Nous nous retrouvons chaque semaine pour prier, louer Dieu et étudier la Bible.",
+        "en": "Christ Présence Internationale is a Christian community in Togo. We meet every week to pray, worship God and study the Bible."
+      },
+      {
+        "fr": "Familles, jeunes, étudiants, personnes seules : chacun a sa place parmi nous.",
+        "en": "Families, young people, students, people on their own: everyone has a place among us."
+      }
     ]
   },
   "premiereVisite": {
-    "titre": "Votre première visite",
-    "introduction": "Voici comment se déroule une première visite.",
+    "titre": {
+      "fr": "Votre première visite",
+      "en": "Your first visit"
+    },
+    "introduction": {
+      "fr": "Voici comment se déroule une première visite.",
+      "en": "Here is what to expect when you visit for the first time."
+    },
     "etapes": [
       {
-        "titre": "Trouver le lieu",
-        "texte": "[À COMPLÉTER : conseil pour arriver (stationnement, transports, entrée)]"
+        "titre": {
+          "fr": "Trouver le lieu",
+          "en": "Find us"
+        },
+        "texte": {
+          "fr": "L'adresse et le plan sont sur la page Contact. Arrivez dix minutes en avance pour vous installer tranquillement.",
+          "en": "The address and map are on the Contact page. Come ten minutes early so you can settle in."
+        }
       },
       {
-        "titre": "Être accueilli",
-        "texte": "[À COMPLÉTER : comment les nouveaux visiteurs sont accueillis]"
+        "titre": {
+          "fr": "Être accueilli",
+          "en": "Be welcomed"
+        },
+        "texte": {
+          "fr": "Une équipe vous attend à l'entrée, vous aide à trouver une place et répond à vos questions.",
+          "en": "A team greets you at the entrance, helps you find a seat and answers your questions."
+        }
       },
       {
-        "titre": "Vivre le culte",
-        "texte": "[À COMPLÉTER : déroulement et durée habituelle du culte]"
+        "titre": {
+          "fr": "Vivre le culte",
+          "en": "Join the service"
+        },
+        "texte": {
+          "fr": "Le culte dure environ deux heures et demie : louange, prière et prédication. Les enfants sont les bienvenus.",
+          "en": "The service lasts about two and a half hours: worship, prayer and a sermon. Children are welcome."
+        }
       }
     ]
   },
   "appelContact": {
-    "titre": "Une question avant de venir ?",
-    "texte": "Écrivez-nous, nous vous répondrons avec plaisir."
+    "titre": {
+      "fr": "Une question avant de venir ?",
+      "en": "A question before you come?"
+    },
+    "texte": {
+      "fr": "Écrivez-nous, nous vous répondrons avec plaisir.",
+      "en": "Write to us, we will be happy to answer."
+    }
   }
 }

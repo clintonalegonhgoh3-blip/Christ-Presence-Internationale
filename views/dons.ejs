@@ -1,0 +1,54 @@
+<%# Page Dons : numéros de l'église. Aucun paiement ne passe par le site. %>
+<%- include('partials/debut') %>
+<%- include('partials/en-tete-page', { titre: t('Faire un don'), introduction: contenu.introduction }) %>
+
+<section class="section" aria-labelledby="moyens-titre">
+  <div class="conteneur">
+    <div class="section__entete">
+      <h2 class="titre-section" id="moyens-titre"><%= t('Donner par téléphone') %></h2>
+    </div>
+    <% if (contenu.moyens.some((moyen) => numeroProvisoire(moyen.numero))) { %>
+      <p class="alerte alerte--erreur" role="note"><%= t("N'envoyez pas d'argent : les vrais numéros de l'église ne sont pas encore tous publiés.") %></p>
+    <% } %>
+    <ul class="grille-cartes" role="list">
+      <% contenu.moyens.forEach(function (moyen) { const provisoire = numeroProvisoire(moyen.numero); %>
+        <li class="carte">
+          <h3 class="carte__titre"><%= moyen.nom %></h3>
+          <p class="don__numero"><%= provisoire ? t('Numéro bientôt disponible') : moyen.numero %></p>
+          <p><%= t('Titulaire') %> : <strong><%= moyen.titulaire %></strong></p>
+          <% if (!provisoire) { %>
+            <button class="bouton bouton--contour" type="button" data-copier="<%= moyen.numero.replace(/[^\d+]/g, '') %>" data-copie="<%= t('Numéro copié') %>" hidden><%= t('Copier le numéro') %></button>
+          <% } %>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+</section>
+
+<section class="section section--bande" aria-labelledby="etapes-titre">
+  <div class="conteneur">
+    <div class="section__entete">
+      <h2 class="titre-section" id="etapes-titre"><%= t('Comment faire ?') %></h2>
+    </div>
+    <ol class="etapes" role="list">
+      <% contenu.etapes.forEach(function (etape, index) { %>
+        <li class="etape">
+          <span class="etape__numero" aria-hidden="true"><%= index + 1 %></span>
+          <p><%= etape %></p>
+        </li>
+      <% }) %>
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="usage-titre">
+  <div class="conteneur deux-colonnes">
+    <h2 class="titre-section" id="usage-titre"><%= contenu.usage.titre %></h2>
+    <div class="texte-courant">
+      <p><%= contenu.usage.texte %></p>
+      <p><%= contenu.surPlace %></p>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/fin', { scripts: ['js/copier.js'] }) %>

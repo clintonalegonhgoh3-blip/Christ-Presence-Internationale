@@ -9,6 +9,14 @@ on:
 jobs:
   tests:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: cpi_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -17,4 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Mêmes tests sur un vrai PostgreSQL, comme en ligne.
+      - run: npm test -- --runInBand
+        env:
+          TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/cpi_test
       - run: npm run build

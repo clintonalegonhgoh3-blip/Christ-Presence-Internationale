@@ -1,0 +1,14 @@
+<%- include('debut') %>
+<p>Bonjour <%= moi.nom %>.</p>
+<ul class="grille-cartes grille-cartes--quatre" role="list">
+  <% [[compte.prieres, 'à prier', '/admin/prieres', 'Demandes de prière'], [compte.messages, 'à traiter', '/admin/messages', 'Messages'], [compte.a_confirmer, 'à confirmer', '/admin/membres', 'Inscriptions'], [compte.membres, 'au total', '/admin/membres', 'Membres']].forEach(function ([nombre, precision, chemin, nomCarte]) { %>
+    <li class="carte">
+      <h2 class="carte__titre"><a href="<%= chemin %>"><%= nomCarte %></a></h2>
+      <p><span class="admin__nombre"><%= nombre %></span> <%= precision %></p>
+    </li>
+  <% }) %>
+</ul>
+<% if (site.contenuProvisoire) { %>
+  <p class="alerte alerte--info">Le site affiche encore des informations d'exemple. Remplacez-les dans <a href="/admin/textes">Textes du site</a>, puis décochez le bandeau dans « Coordonnées de l'église ».</p>
+<% } %>
+<%- include('fin') %>

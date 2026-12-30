@@ -1,0 +1,16 @@
+<%# Champ de formulaire. Paramètres : nom, libelle ; facultatifs : type, valeur, erreur, aide, obligatoire, max, autocomplete, long. %>
+<%
+  const o = locals;
+  const idChamp = `champ-${o.prefixe || ''}${nom}`;
+  const description = [o.aide ? `aide-${idChamp}` : '', o.erreur ? `erreur-${idChamp}` : ''].filter(Boolean).join(' ');
+%>
+<div class="champ-formulaire">
+  <label for="<%= idChamp %>"><%= libelle %></label>
+  <% if (o.long) { %>
+    <textarea id="<%= idChamp %>" name="<%= nom %>" rows="5"<% if (o.max) { %> maxlength="<%= max %>"<% } %><% if (o.obligatoire) { %> required<% } %><% if (description) { %> aria-describedby="<%= description %>"<% } %><% if (o.erreur) { %> aria-invalid="true"<% } %>><%= o.valeur || '' %></textarea>
+  <% } else { %>
+    <input id="<%= idChamp %>" name="<%= nom %>" type="<%= o.type || 'text' %>" value="<%= o.valeur || '' %>"<% if (o.max) { %> maxlength="<%= max %>"<% } %><% if (o.autocomplete) { %> autocomplete="<%= autocomplete %>"<% } %><% if (o.obligatoire) { %> required<% } %><% if (description) { %> aria-describedby="<%= description %>"<% } %><% if (o.erreur) { %> aria-invalid="true"<% } %>>
+  <% } %>
+  <% if (o.aide) { %><p class="champ-formulaire__aide" id="aide-<%= idChamp %>"><%= aide %></p><% } %>
+  <% if (o.erreur) { %><p class="champ-formulaire__erreur" id="erreur-<%= idChamp %>"><%= erreur %></p><% } %>
+</div>

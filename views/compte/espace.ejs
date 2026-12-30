@@ -1,0 +1,47 @@
+<%- include('../partials/debut') %>
+<%- include('../partials/en-tete-page', { titre: t('Mon espace'), introduction: membre.nom }) %>
+<div class="section">
+  <div class="conteneur etroit">
+    <% if (fait === 'profil') { %><p class="alerte alerte--succes" role="status"><%= t('Votre profil est enregistré.') %></p><% } %>
+    <% if (fait === 'mot-de-passe') { %><p class="alerte alerte--succes" role="status"><%= t('Votre mot de passe est changé. Vos autres appareils sont déconnectés.') %></p><% } %>
+    <% if (membre.statut === 'a_confirmer') { %>
+      <p class="alerte alerte--info"><%= t('Votre inscription est enregistrée. Un responsable doit encore la confirmer.') %></p>
+    <% } %>
+    <div class="groupe-boutons">
+      <% if (membre.role === 'responsable') { %><a class="bouton bouton--principal" href="/admin"><%= t('Espace des responsables') %></a><% } %>
+      <form method="post" action="<%= langue === 'en' ? '/en' : '' %>/deconnexion"><button class="bouton bouton--contour" type="submit"><%= t('Se déconnecter') %></button></form>
+    </div>
+
+    <form class="formulaire panneau" method="post" action="<%= langue === 'en' ? '/en' : '' %>/mon-espace/profil">
+      <h2 class="carte__titre"><%= t('Mon profil') %></h2>
+      <%- include('../partials/champ', { nom: 'nom', libelle: t('Prénom et nom'), max: 100, autocomplete: 'name', obligatoire: true, valeur: formulaire.valeurs.nom, erreur: formulaire.erreurs.nom }) %>
+      <%- include('../partials/champ', { nom: 'telephone', libelle: t('Téléphone (facultatif)'), type: 'tel', autocomplete: 'tel', valeur: formulaire.valeurs.telephone, erreur: formulaire.erreurs.telephone }) %>
+      <div class="champ-formulaire">
+        <label for="langue"><%= t('Langue préférée') %></label>
+        <select id="langue" name="langue">
+          <option value="fr"<% if (formulaire.valeurs.langue === 'fr') { %> selected<% } %>>Français</option>
+          <option value="en"<% if (formulaire.valeurs.langue === 'en') { %> selected<% } %>>English</option>
+        </select>
+      </div>
+      <p><%= t('Adresse de connexion :') %> <strong><%= membre.courriel %></strong>. <%= t('Pour la changer, demandez à un responsable.') %></p>
+      <button class="bouton bouton--principal" type="submit"><%= t('Enregistrer') %></button>
+    </form>
+
+    <form class="formulaire panneau" method="post" action="<%= langue === 'en' ? '/en' : '' %>/mon-espace/mot-de-passe">
+      <h2 class="carte__titre"><%= t('Changer mon mot de passe') %></h2>
+      <%- include('../partials/champ', { nom: 'mot_de_passe_actuel', libelle: t('Mot de passe actuel'), type: 'password', autocomplete: 'current-password', obligatoire: true, erreur: formulaire.erreurs.actuel }) %>
+      <%- include('../partials/champ', { nom: 'mot_de_passe', libelle: t('Nouveau mot de passe'), type: 'password', autocomplete: 'new-password', obligatoire: true, aide: t('10 caractères minimum.'), erreur: formulaire.erreurs.mot_de_passe }) %>
+      <button class="bouton bouton--contour" type="submit"><%= t('Changer le mot de passe') %></button>
+    </form>
+
+    <details class="panneau zone-suppression"<% if (formulaire.erreurs.suppression) { %> open<% } %>>
+      <summary><%= t('Supprimer mon compte') %></summary>
+      <form class="formulaire" method="post" action="<%= langue === 'en' ? '/en' : '' %>/mon-espace/supprimer">
+        <p><%= t('Votre compte et votre profil seront effacés tout de suite et définitivement.') %></p>
+        <%- include('../partials/champ', { nom: 'mot_de_passe_actuel', prefixe: 'suppression-', libelle: t('Mot de passe actuel'), type: 'password', autocomplete: 'current-password', obligatoire: true, erreur: formulaire.erreurs.suppression }) %>
+        <button class="bouton bouton--danger" type="submit"><%= t('Supprimer définitivement mon compte') %></button>
+      </form>
+    </details>
+  </div>
+</div>
+<%- include('../partials/fin') %>

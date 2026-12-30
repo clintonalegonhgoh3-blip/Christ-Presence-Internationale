@@ -1,27 +1,92 @@
 {
-  "_aide": "Informations légales obligatoires pour un site publié en France (éditeur, hébergeur, données personnelles). À faire relire par un responsable de l'église.",
-  "introduction": "Informations légales concernant ce site et la façon dont vos données sont utilisées.",
+  "_aide": "Informations légales. À faire relire par un responsable de l'église avant la mise en ligne.",
+  "introduction": {
+    "fr": "Qui publie ce site et comment vos données sont utilisées.",
+    "en": "Who publishes this site and how your data is used."
+  },
   "sections": [
     {
-      "titre": "Éditeur du site",
+      "titre": {
+        "fr": "Éditeur du site",
+        "en": "Publisher"
+      },
       "paragraphes": [
-        "[À COMPLÉTER : nom officiel de l'association ou de l'église, forme juridique et numéro RNA ou SIREN si existant]",
-        "[À COMPLÉTER : adresse du siège]",
-        "[À COMPLÉTER : nom du ou de la responsable de la publication]"
+        {
+          "fr": "Christ Présence Internationale, Lomé, Togo. Statut officiel et numéro d'enregistrement : à confirmer.",
+          "en": "Christ Présence Internationale, Lomé, Togo. Official status and registration number: to be confirmed."
+        },
+        {
+          "fr": "Responsable de la publication : Jean Exemple.",
+          "en": "Person responsible for publication: Jean Exemple."
+        }
       ]
     },
     {
-      "titre": "Hébergement",
+      "titre": {
+        "fr": "Hébergement",
+        "en": "Hosting"
+      },
       "paragraphes": [
-        "[À COMPLÉTER : nom, adresse et téléphone de l'hébergeur du site]"
+        {
+          "fr": "L'hébergeur sera indiqué ici avant la mise en ligne.",
+          "en": "The hosting provider will be named here before launch."
+        }
       ]
     },
     {
-      "titre": "Données personnelles",
+      "titre": {
+        "fr": "Données que nous recevons",
+        "en": "Data we receive"
+      },
       "paragraphes": [
-        "Le formulaire de contact recueille votre nom, votre adresse courriel et votre message. Ces informations servent uniquement à vous répondre et ne sont jamais vendues ni transmises à des tiers.",
-        "[À COMPLÉTER : durée de conservation des messages]",
-        "Vous pouvez demander à consulter, corriger ou supprimer vos données en écrivant à : [À COMPLÉTER : adresse courriel de contact pour les données personnelles]."
+        {
+          "fr": "Formulaire de contact : votre nom, votre adresse courriel et votre message.",
+          "en": "Contact form: your name, email address and message."
+        },
+        {
+          "fr": "Demande de prière : le texte de votre demande et, seulement si vous le souhaitez, votre nom et un moyen de vous joindre. Une demande de prière peut révéler votre foi ou votre santé : elle n'est enregistrée qu'avec votre accord.",
+          "en": "Prayer request: the text of your request and, only if you wish, your name and a way to reach you. A prayer request may reveal your faith or health: it is only stored with your consent."
+        },
+        {
+          "fr": "Compte membre : votre nom, votre adresse courriel, votre téléphone si vous l'indiquez, votre langue et votre mot de passe, enregistré sous une forme illisible.",
+          "en": "Member account: your name, email address, phone number if you give it, language and password, stored in unreadable form."
+        }
+      ]
+    },
+    {
+      "titre": {
+        "fr": "Utilisation et conservation",
+        "en": "Use and storage"
+      },
+      "paragraphes": [
+        {
+          "fr": "Seuls les responsables de l'église lisent ces données. Elles servent à vous répondre, à prier pour vous et à organiser la vie de l'église. Elles ne sont ni vendues ni utilisées pour la publicité.",
+          "en": "Only the church leaders read this data. It is used to reply to you, pray for you and organise church life. It is never sold or used for advertising."
+        },
+        {
+          "fr": "Les messages et les demandes de prière sont supprimés au bout de 12 mois. Un compte est conservé jusqu'à sa suppression.",
+          "en": "Messages and prayer requests are deleted after 12 months. An account is kept until it is deleted."
+        },
+        {
+          "fr": "Le site utilise un seul cookie, nécessaire à la connexion des membres.",
+          "en": "The site uses a single cookie, needed for members to sign in."
+        }
+      ]
+    },
+    {
+      "titre": {
+        "fr": "Vos droits",
+        "en": "Your rights"
+      },
+      "paragraphes": [
+        {
+          "fr": "La loi togolaise n° 2019-014 du 29 octobre 2019 protège vos données personnelles. Vous pouvez demander à les consulter, les corriger ou les supprimer en écrivant à l'adresse de la page Contact.",
+          "en": "Togolese law no. 2019-014 of 29 October 2019 protects your personal data. You can ask to see, correct or delete it by writing to the address on the Contact page."
+        },
+        {
+          "fr": "Vous pouvez supprimer votre compte vous-même, à tout moment, depuis Mon espace.",
+          "en": "You can delete your account yourself at any time from My account."
+        }
       ]
     }
   ]

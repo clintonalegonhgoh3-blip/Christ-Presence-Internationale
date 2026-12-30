@@ -1,9 +1,11 @@
-# Site web — Christ Présence Internationale
+# Christ Présence Internationale
 
-Prototype du site de l'église, à livrer le **30 novembre 2026**.
-Site en français, adapté aux téléphones, tablettes et ordinateurs, avec un thème clair et un thème sombre automatique.
+Site et application de l'église, en français et en anglais (`/en`), installable sur iPhone et Android depuis le navigateur. Première version prévue le **30 janvier 2027**.
 
-**Pages :** Accueil · À propos · Horaires et activités · Enseignements · Contact et accès · Mentions légales.
+**Ouvert à tous :** Accueil · À propos · Activités · Enseignements · Prière · Dons · Contact · Installer l'application · Mentions légales.
+**Avec un compte :** Mon espace (membres) et `/admin` (responsables : prières, messages, membres, événements, prédications, textes du site).
+
+Les informations de l'église sont pour l'instant **inventées** (« Exemple », numéros à zéros). Un bandeau le signale sur tout le site.
 
 ---
 
@@ -22,6 +24,12 @@ Site en français, adapté aux téléphones, tablettes et ordinateurs, avec un t
    npm run dev
    ```
    Ouvrir <http://localhost:3000> dans le navigateur. Le serveur redémarre tout seul quand un fichier change.
+   Aucune base de données à installer : une base embarquée est créée dans `data/base/`.
+4. Créer le premier responsable (site arrêté, avec Ctrl + C) :
+   ```bash
+   npm run responsable -- "Prénom Nom" adresse@exemple.com
+   ```
+   Relancer le site, puis ouvrir le lien affiché pour choisir le mot de passe. Les autres responsables se nomment ensuite dans `/admin/membres`.
 
 ## 2. Commandes utiles
 
@@ -30,8 +38,9 @@ Site en français, adapté aux téléphones, tablettes et ordinateurs, avec un t
 | `npm run dev` | Lance le site en mode développement (redémarrage automatique) |
 | `npm start` | Lance le site en mode normal |
 | `npm test` | Lance tous les tests automatiques (à faire avant chaque *pull request*) |
+| `npm run responsable` | Crée le premier responsable ou répare son accès |
 | `npm run contenu` | Liste tous les textes encore marqués `[À COMPLÉTER : …]` |
-| `npm run build` | Génère une version statique du site dans `dist/` (aperçu sans serveur, formulaire en mode démonstration) |
+| `npm run build` | Génère une version statique du site dans `dist/` (aperçu sans serveur : ni comptes, ni envoi de formulaires) |
 
 ## 3. Qui travaille où
 
@@ -47,33 +56,29 @@ Chaque membre a « ses » fichiers : cela évite que deux personnes modifient le
 | `views/horaires-activites.ejs`, `enseignements.ejs`, `contact.ejs`, `mentions-legales.ejs`, `partials/liste-evenements.ejs` | **Frontend 2-ALOUA** | Pages Horaires, Enseignements, Contact, Mentions légales |
 | `public/js/formulaire-contact.js` | **Frontend 2-ALOUA** | Vérification et envoi du formulaire |
 | `public/css/composants.css`, `pages.css` | **Frontend 1-DJONGON et 2-ALOUA** | Chacun dans sa partie (indiquée par des titres dans le fichier) |
-| `src/`, `shared/` | **Backend-AL PIDIO** | Serveur, routes, réception des messages, sécurité |
+| `src/`, `shared/` | **Backend-AL PIDIO** | Serveur, routes, base de données, comptes, sécurité |
+| `locales/en.json` | **Contenu-ALE GONH-GOH** | Traduction anglaise des phrases fixes |
 | `tests/` | **Tests-KOUDADJE** | Tests automatiques et plan de tests manuels |
 | `scripts/`, `.github/`, `package.json`, `README.md` | **Chef de projet-ALE GONH-GOH** | Outils, intégration continue, documentation |
 
-## 4. Modifier le contenu (sans toucher au code)
+## 4. Modifier le contenu
 
-Tous les textes sont dans le dossier `content/` :
+**Le plus simple : `/admin`.** Les responsables modifient en ligne les textes, les coordonnées, les numéros de don, les événements et les prédications, dans les deux langues. Si l'anglais est vide, le français s'affiche.
 
-| Fichier | Page |
-| --- | --- |
-| `site.json` | Nom, adresse, téléphone, courriel, carte, réseaux sociaux (en-tête, pied de page, contact) |
-| `accueil.json` | Page d'accueil |
-| `a-propos.json` | Histoire, vision, valeurs, équipe |
-| `activites.json` | Cultes, groupes, événements |
-| `enseignements.json` | Prédications (audio, vidéo) |
-| `contact.json` | Textes de la page Contact |
-| `mentions-legales.json` | Informations légales |
+Les fichiers de `content/` sont la **version de départ** :
 
-Règles :
+- Dès qu'une rubrique est enregistrée dans `/admin/textes`, c'est la version en ligne qui compte : modifier son fichier ne change plus le site.
+- Les événements et prédications de `content/` sont copiés une seule fois, à la création de la base.
+- Les textes traduits ont la forme `{ "fr": "…", "en": "…" }`. Les clés qui commencent par `_` sont des notes.
 
-- Remplacer chaque `[À COMPLÉTER : …]` par l'information réelle, **en gardant les guillemets** `"…"`.
-- Tant qu'un texte n'est pas remplacé, il apparaît **surligné en jaune** sur le site.
-- Les clés qui commencent par `_` (`_aide`, `_statut`) sont des notes pour l'équipe : elles ne s'affichent pas.
-- Dates d'événements au format `AAAA-MM-JJ` (exemple : `2026-12-24`). Les événements passés disparaissent automatiquement.
-- Après chaque modification : `npm test` vérifie que le fichier JSON est toujours valide.
-- Photos de l'équipe : `public/img/equipe/` (demander l'accord écrit de chaque personne).
-- Fichiers audio des prédications : `public/audio/` (format .mp3, compressé à 64–96 kbit/s pour rester léger).
+Avant l'ouverture au public :
+
+- [ ] remplacer toutes les informations inventées, y compris les numéros Mixx et Flooz ;
+- [ ] compléter et faire relire les mentions légales (statut de l'église, hébergeur) ;
+- [ ] décocher le bandeau dans « Coordonnées de l'église » ;
+- [ ] remplacer le symbole provisoire par le logo (`public/img/`, puis `node scripts/creer-icones.js`).
+
+Photos de l'équipe : `public/img/equipe/` (demander l'accord écrit de chaque personne).
 
 ## 5. Travailler à plusieurs avec Git
 
@@ -86,16 +91,21 @@ Règles :
 
 Les tests se lancent aussi automatiquement sur GitHub à chaque *pull request* (`.github/workflows/tests.yml`).
 
-## 6. Fonctionnement du formulaire de contact
+## 6. Comment ça marche
 
-- Le visiteur remplit nom, courriel et message. Les champs sont vérifiés dans le navigateur **et** sur le serveur, avec les mêmes règles (`shared/validation-contact.js`).
-- Le message est envoyé à `POST /api/contact`, puis une confirmation s'affiche sans recharger la page.
-- Sans JavaScript, le formulaire fonctionne quand même (envoi classique vers `POST /contact`).
-- Protections : limite de 5 messages par 15 minutes et par visiteur, champ piège anti-robots, en-têtes de sécurité (Helmet), échappement du HTML.
-- Prototype : les messages sont enregistrés dans `data/messages.json` (exclu de Git, car il contient des données personnelles). L'envoi d'un courriel à l'église est prévu dans `src/services/notification.js`.
+- **Base de données** : PostgreSQL en ligne (`DATABASE_URL`), PostgreSQL embarqué (PGlite) sur un ordinateur et dans les tests. Les tables sont dans `src/base/schema.sql`, créées au démarrage.
+- **Langues** : les phrases fixes sont écrites en français dans le code, `t('Menu')`, et traduites dans `locales/en.json`. Un test échoue si une traduction manque.
+- **Comptes** : mots de passe hachés (scrypt), session de 30 jours dans un cookie. Le site n'envoie pas de courriel : en cas d'oubli, un responsable crée un lien à usage unique et l'envoie lui-même.
+- **Formulaires** : ils fonctionnent sans JavaScript. Protections : 5 envois par 15 minutes et par visiteur, champ piège anti-robots, refus des envois venant d'un autre site.
+- **Dons** : la page affiche les numéros de l'église, aucun paiement ne passe par le site. Un numéro composé de zéros est considéré comme provisoire et n'est jamais affiché.
+- **Application** : `public/sw.js` garde les pages publiques déjà vues pour une lecture sans connexion. Les pages liées à un compte ne sont jamais gardées. Après une suppression de fichier dans `public/`, vérifier la liste `DE_BASE`.
 
-## 7. Données personnelles et mentions légales
+## 7. Données personnelles
 
-Un site publié en France doit afficher des mentions légales (éditeur, responsable de la publication, hébergeur) et expliquer l'usage des données du formulaire (RGPD). La page `/mentions-legales` est prête : il reste à la remplir dans `content/mentions-legales.json`.
+- Les prières et les messages ne sont lus que par les responsables et sont supprimés au bout de 12 mois (`conservationMois` dans `src/config.js`).
+- Un membre peut supprimer son compte lui-même.
+- La page Mentions légales cite la loi togolaise n° 2019-014. Elle doit être relue par un responsable, qui vérifiera aussi les formalités éventuelles auprès de l'IPDCP, l'autorité togolaise de protection des données.
 
-Avant la mise en ligne publique : héberger les polices sur le serveur du site (au lieu de Google Fonts) pour éviter de transmettre l'adresse IP des visiteurs à un tiers.
+## 8. Mise en ligne
+
+L'application a besoin d'un hébergeur Node.js 22 et d'une base PostgreSQL. Variables : voir `.env.example`. En production, le serveur refuse de démarrer sans `DATABASE_URL`, pour ne jamais perdre de données en silence. Le site doit être servi en HTTPS, sinon la connexion ne fonctionne pas.

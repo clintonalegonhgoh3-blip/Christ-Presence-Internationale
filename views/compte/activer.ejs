@@ -1,0 +1,17 @@
+<%- include('../partials/debut') %>
+<%- include('../partials/en-tete-page', { titre: t('Choisir un mot de passe'), introduction: invite ? invite.nom : '' }) %>
+<div class="section">
+  <div class="conteneur etroit">
+    <% if (invite) { %>
+      <form class="formulaire panneau" method="post" action="<%= lien('activer') %>">
+        <input type="hidden" name="jeton" value="<%= jeton %>">
+        <p><%= t('Vous vous connecterez avec cette adresse :') %> <strong><%= invite.courriel %></strong></p>
+        <%- include('../partials/champ', { nom: 'mot_de_passe', libelle: t('Mot de passe'), type: 'password', autocomplete: 'new-password', obligatoire: true, aide: t('10 caractères minimum.'), erreur: formulaire.erreurs.mot_de_passe }) %>
+        <button class="bouton bouton--principal bouton--large" type="submit"><%= t('Enregistrer et me connecter') %></button>
+      </form>
+    <% } else { %>
+      <p class="alerte alerte--erreur" role="alert"><%= t('Ce lien a expiré ou a déjà servi. Demandez-en un nouveau à un responsable.') %></p>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/fin') %>

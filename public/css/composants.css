@@ -213,16 +213,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.evenement__date--vide {
-  border-style: dashed;
-  border-color: var(--c-a-completer-trait);
-}
-
-.evenement__date--vide .evenement__mois {
-  background: var(--c-a-completer);
-  color: var(--c-encre);
-}
-
 .evenement__corps {
   display: flex;
   flex-direction: column;
@@ -275,7 +265,8 @@
   font-weight: 700;
 }
 
-.champ-formulaire input,
+.champ-formulaire input:not([type="checkbox"]),
+.champ-formulaire select,
 .champ-formulaire textarea {
   width: 100%;
   min-height: 3rem;
@@ -294,6 +285,7 @@
 }
 
 .champ-formulaire input:focus-visible,
+.champ-formulaire select:focus-visible,
 .champ-formulaire textarea:focus-visible {
   outline-offset: 1px;
   border-color: var(--c-primaire);
@@ -367,4 +359,47 @@
 .confirmation__demo {
   font-size: var(--t-xs);
   color: var(--c-doux);
+}
+
+/* Case à cocher et son texte */
+.champ-formulaire .case {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1fr);
+  gap: var(--e-3);
+  align-items: start;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.case input {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--c-primaire);
+}
+
+/* --- Messages d'état --- */
+.alerte {
+  padding: 0.75rem 1rem;
+  border-radius: var(--rayon-petit);
+}
+
+.alerte--succes {
+  background: var(--c-succes-fond);
+  color: var(--c-succes);
+  font-weight: 700;
+}
+
+.alerte--info {
+  background: var(--c-a-completer);
+}
+
+/* Bandeau « informations provisoires » : se retire dans Textes du site > Coordonnées. */
+.bandeau-provisoire {
+  padding: var(--e-2) var(--gouttiere);
+  background: var(--c-lumiere);
+  color: var(--c-sur-lumiere);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  text-align: center;
 }

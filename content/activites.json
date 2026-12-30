@@ -1,43 +1,129 @@
 {
-  "_aide": "Horaires des cultes, groupes et événements. Pour les événements, indiquez la date au format AAAA-MM-JJ (exemple : 2026-12-24) : les événements passés disparaissent automatiquement du site.",
-  "introduction": "Retrouvez ici les horaires des cultes, les groupes et les prochains événements de l'église.",
+  "_aide": "Cultes et groupes. Les événements se modifient dans la rubrique Événements de l'espace des responsables.",
+  "introduction": {
+    "fr": "Retrouvez ici les horaires des cultes, les groupes et les prochains événements de l'église.",
+    "en": "Service times, groups and upcoming church events."
+  },
   "cultes": [
     {
-      "nom": "[À COMPLÉTER : nom du culte]",
-      "jour": "[À COMPLÉTER : jour]",
-      "heure": "[À COMPLÉTER : heure de début et de fin]",
-      "lieu": "[À COMPLÉTER : lieu, s'il est différent de l'adresse principale]",
-      "description": "[À COMPLÉTER : courte description]"
+      "nom": {
+        "fr": "Culte du dimanche",
+        "en": "Sunday service"
+      },
+      "jour": {
+        "fr": "Dimanche",
+        "en": "Sunday"
+      },
+      "heure": {
+        "fr": "9 h – 11 h 30",
+        "en": "9 am – 11:30 am"
+      },
+      "lieu": "123, rue de l'Exemple, Lomé",
+      "description": {
+        "fr": "Louange, prière et prédication, avec un accueil pour les enfants.",
+        "en": "Worship, prayer and a sermon, with activities for children."
+      }
+    },
+    {
+      "nom": {
+        "fr": "Soirée de prière",
+        "en": "Prayer evening"
+      },
+      "jour": {
+        "fr": "Mercredi",
+        "en": "Wednesday"
+      },
+      "heure": {
+        "fr": "18 h 30 – 20 h",
+        "en": "6:30 pm – 8 pm"
+      },
+      "lieu": "123, rue de l'Exemple, Lomé",
+      "description": {
+        "fr": "Un temps de prière pour l'église, les familles et le pays.",
+        "en": "A time of prayer for the church, families and the country."
+      }
     }
   ],
   "groupes": [
     {
-      "nom": "[À COMPLÉTER : nom du groupe]",
-      "public": "[À COMPLÉTER : à qui s'adresse ce groupe]",
-      "frequence": "[À COMPLÉTER : jour, heure et fréquence des rencontres]",
-      "description": "[À COMPLÉTER : ce que l'on y fait]"
+      "nom": {
+        "fr": "Groupe des jeunes",
+        "en": "Youth group"
+      },
+      "public": {
+        "fr": "De 15 à 30 ans",
+        "en": "Ages 15 to 30"
+      },
+      "frequence": {
+        "fr": "Samedi, 16 h",
+        "en": "Saturday, 4 pm"
+      },
+      "description": {
+        "fr": "Échanges, étude biblique et activités.",
+        "en": "Discussion, Bible study and activities."
+      }
     },
     {
-      "nom": "[À COMPLÉTER : nom du groupe]",
-      "public": "[À COMPLÉTER : à qui s'adresse ce groupe]",
-      "frequence": "[À COMPLÉTER : jour, heure et fréquence des rencontres]",
-      "description": "[À COMPLÉTER : ce que l'on y fait]"
+      "nom": {
+        "fr": "Chorale",
+        "en": "Choir"
+      },
+      "public": {
+        "fr": "Toutes les personnes qui aiment chanter",
+        "en": "Anyone who loves singing"
+      },
+      "frequence": {
+        "fr": "Vendredi, 18 h 30",
+        "en": "Friday, 6:30 pm"
+      },
+      "description": {
+        "fr": "Répétition des chants du dimanche.",
+        "en": "Rehearsal for Sunday's songs."
+      }
     }
   ],
   "evenements": [
     {
-      "titre": "[À COMPLÉTER : titre de l'événement]",
-      "date": "",
-      "heure": "[À COMPLÉTER : heure]",
-      "lieu": "[À COMPLÉTER : lieu]",
-      "description": "[À COMPLÉTER : description en une ou deux phrases]"
+      "titre": {
+        "fr": "Journée portes ouvertes",
+        "en": "Open day"
+      },
+      "date": "2027-02-14",
+      "heure_debut": "09:00",
+      "heure_fin": "13:00",
+      "lieu": "123, rue de l'Exemple, Lomé",
+      "description": {
+        "fr": "Venez découvrir l'église et rencontrer l'équipe autour d'un repas partagé.",
+        "en": "Come and discover the church and meet the team over a shared meal."
+      }
     },
     {
-      "titre": "[À COMPLÉTER : titre de l'événement]",
-      "date": "",
-      "heure": "[À COMPLÉTER : heure]",
-      "lieu": "[À COMPLÉTER : lieu]",
-      "description": "[À COMPLÉTER : description en une ou deux phrases]"
+      "titre": {
+        "fr": "Conférence des jeunes",
+        "en": "Youth conference"
+      },
+      "date": "2027-03-06",
+      "heure_debut": "15:00",
+      "heure_fin": "19:00",
+      "lieu": "123, rue de l'Exemple, Lomé",
+      "description": {
+        "fr": "Un après-midi de louange, de témoignages et d'échanges.",
+        "en": "An afternoon of worship, testimonies and discussion."
+      }
+    },
+    {
+      "titre": {
+        "fr": "Culte de Pâques",
+        "en": "Easter service"
+      },
+      "date": "2027-03-28",
+      "heure_debut": "09:00",
+      "heure_fin": "12:00",
+      "lieu": "123, rue de l'Exemple, Lomé",
+      "description": {
+        "fr": "Célébrons ensemble la résurrection de Christ.",
+        "en": "Let us celebrate the resurrection of Christ together."
+      }
     }
   ]
 }

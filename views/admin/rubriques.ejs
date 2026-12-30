@@ -1,0 +1,8 @@
+<%- include('debut') %>
+<p>Choisissez la partie du site à modifier. Les changements sont visibles dès l'enregistrement.</p>
+<ul class="grille-cartes" role="list">
+  <% Object.entries(rubriques).forEach(function ([cle, nomRubrique]) { %>
+    <li class="carte"><h2 class="carte__titre"><a href="/admin/textes/<%= cle %>"><%= nomRubrique %></a></h2></li>
+  <% }) %>
+</ul>
+<%- include('fin') %>

@@ -1,0 +1,11 @@
+<%# Début commun des écrans de l'espace des responsables : titre, menu, message de réussite. %>
+<%- include('../partials/debut') %>
+<div class="conteneur admin">
+  <nav class="admin__menu" aria-label="Espace des responsables">
+    <% [['accueil', '/admin', 'Tableau de bord'], ['prieres', '/admin/prieres', 'Prières'], ['messages', '/admin/messages', 'Messages'], ['membres', '/admin/membres', 'Membres'], ['evenements', '/admin/evenements', 'Événements'], ['predications', '/admin/predications', 'Prédications'], ['textes', '/admin/textes', 'Textes du site']].forEach(function ([cle, chemin, nomLien]) { %>
+      <a href="<%= chemin %>"<% if (section === cle) { %> aria-current="page"<% } %>><%= nomLien %></a>
+    <% }) %>
+  </nav>
+  <h1 class="titre-section"><%= titre %></h1>
+  <% if (fait === 'enregistre') { %><p class="alerte alerte--succes" role="status">C'est enregistré.</p><% } %>
+  <% if (fait === 'supprime') { %><p class="alerte alerte--succes" role="status">C'est supprimé.</p><% } %>

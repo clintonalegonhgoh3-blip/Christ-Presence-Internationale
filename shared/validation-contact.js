@@ -1,7 +1,8 @@
 // Règles de validation du formulaire de contact.
 // CE FICHIER EST PARTAGÉ : il est utilisé par le serveur (require) ET par le
 // navigateur (<script src="/js/shared/validation-contact.js">). Une seule source
-// de vérité : modifier une règle ici la change partout.
+// de vérité : modifier une règle ici la change partout. Les messages sont traduits
+// dans locales/en.json.
 // Responsables : BACKEND (règles) + TESTS (tests/validation.test.js).
 (function (racine, fabrique) {
   if (typeof module === 'object' && module.exports) {
@@ -23,7 +24,7 @@
   var MOTIF_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   function texte(valeur) {
-    return valeur === undefined || valeur === null ? '' : String(valeur).trim();
+    return typeof valeur === 'string' ? valeur.trim() : '';
   }
 
   function validerMessage(donnees) {
@@ -44,7 +45,7 @@
     if (!valeurs.email) {
       erreurs.email = 'Indiquez votre adresse courriel.';
     } else if (valeurs.email.length > LIMITES.emailMax || !MOTIF_EMAIL.test(valeurs.email)) {
-      erreurs.email = 'Vérifiez votre adresse courriel (exemple : prenom.nom@exemple.fr).';
+      erreurs.email = 'Vérifiez votre adresse courriel (exemple : prenom.nom@exemple.com).';
     }
 
     if (!valeurs.message) {
@@ -62,5 +63,5 @@
     };
   }
 
-  return { LIMITES: LIMITES, validerMessage: validerMessage };
+  return { LIMITES: LIMITES, MOTIF_EMAIL: MOTIF_EMAIL, validerMessage: validerMessage };
 });

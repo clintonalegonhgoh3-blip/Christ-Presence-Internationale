@@ -8,28 +8,28 @@
       <h1 class="hero__titre" id="hero-titre"><%- champ(contenu.hero.titre) %></h1>
       <p class="hero__intro"><%- champ(contenu.hero.texte) %></p>
       <div class="groupe-boutons">
-        <a class="bouton bouton--clair" href="<%= lien('horaires-activites') %>">Découvrir les prochaines activités</a>
-        <a class="bouton bouton--contour-clair" href="<%= lien('contact') %>#visite">Nous rendre visite</a>
+        <a class="bouton bouton--clair" href="<%= lien('horaires-activites') %>"><%= t('Découvrir les prochaines activités') %></a>
+        <a class="bouton bouton--contour-clair" href="<%= lien('contact') %>#visite"><%= t('Nous rendre visite') %></a>
       </div>
     </div>
 
     <aside class="carte-culte" aria-labelledby="carte-culte-titre">
-      <h2 class="carte-culte__titre" id="carte-culte-titre">Culte principal</h2>
+      <h2 class="carte-culte__titre" id="carte-culte-titre"><%= t('Culte principal') %></h2>
       <dl class="carte-culte__infos">
         <div class="carte-culte__ligne">
-          <dt>Jour</dt>
+          <dt><%= t('Jour') %></dt>
           <dd><%- champ(site.cultePrincipal.jour) %></dd>
         </div>
         <div class="carte-culte__ligne">
-          <dt>Heure</dt>
+          <dt><%= t('Heure') %></dt>
           <dd><%- champ(site.cultePrincipal.heure) %></dd>
         </div>
         <div class="carte-culte__ligne">
-          <dt>Adresse</dt>
+          <dt><%= t('Adresse') %></dt>
           <dd><%- champ(site.adresse.rue) %>, <%- champ(site.adresse.codePostal) %> <%- champ(site.adresse.ville) %></dd>
         </div>
       </dl>
-      <a class="lien-fleche" href="<%= lien('horaires-activites') %>#cultes">Tous les horaires</a>
+      <a class="lien-fleche" href="<%= lien('horaires-activites') %>#cultes"><%= t('Tous les horaires') %></a>
     </aside>
   </div>
 </section>
@@ -37,7 +37,7 @@
 <% if (contenu.verset && contenu.verset.texte) { %>
 <section class="bande-verset" aria-labelledby="verset-titre">
   <div class="conteneur">
-    <h2 class="visuellement-cache" id="verset-titre">Verset du moment</h2>
+    <h2 class="visuellement-cache" id="verset-titre"><%= t('Verset du moment') %></h2>
     <figure class="verset">
       <blockquote class="verset__texte"><p><%- champ(contenu.verset.texte) %></p></blockquote>
       <figcaption class="verset__reference"><%- champ(contenu.verset.reference) %></figcaption>
@@ -53,7 +53,7 @@
       <% contenu.presentation.paragraphes.forEach(function (paragraphe) { %>
         <p><%- champ(paragraphe) %></p>
       <% }) %>
-      <p><a class="lien-fleche" href="<%= lien('a-propos') %>">Notre histoire, notre vision et nos valeurs</a></p>
+      <p><a class="lien-fleche" href="<%= lien('a-propos') %>"><%= t('Notre histoire, notre vision et nos valeurs') %></a></p>
     </div>
   </div>
 </section>
@@ -79,8 +79,8 @@
 <section class="section" aria-labelledby="activites-titre">
   <div class="conteneur">
     <div class="section__entete section__entete--ligne">
-      <h2 class="titre-section" id="activites-titre">Prochaines activités</h2>
-      <a class="lien-fleche" href="<%= lien('horaires-activites') %>">Tous les horaires et activités</a>
+      <h2 class="titre-section" id="activites-titre"><%= t('Prochaines activités') %></h2>
+      <a class="lien-fleche" href="<%= lien('horaires-activites') %>"><%= t('Tous les horaires et activités') %></a>
     </div>
     <%- include('partials/liste-evenements', { liste: evenements.slice(0, 3) }) %>
   </div>
@@ -93,8 +93,8 @@
       <p><%- champ(contenu.appelContact.texte) %></p>
     </div>
     <div class="groupe-boutons">
-      <a class="bouton bouton--principal" href="<%= lien('contact') %>#formulaire">Nous contacter</a>
-      <a class="bouton bouton--contour" href="<%= lien('contact') %>#visite">Comment venir ?</a>
+      <a class="bouton bouton--principal" href="<%= lien('contact') %>#formulaire"><%= t('Nous contacter') %></a>
+      <a class="bouton bouton--contour" href="<%= lien('contact') %>#visite"><%= t('Comment venir ?') %></a>
     </div>
   </div>
 </section>

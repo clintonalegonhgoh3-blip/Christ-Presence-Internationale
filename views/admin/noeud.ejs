@@ -1,0 +1,35 @@
+<%# Un élément de l'éditeur de textes (voir src/services/editeur.js). S'appelle lui-même pour les groupes et les listes. %>
+<% if (noeud.type === 'groupe') { %>
+  <% if (locals.racine) { %>
+    <% noeud.champs.forEach(function (n) { %><%- include('noeud', { noeud: n, racine: false }) %><% }) %>
+  <% } else { %>
+    <fieldset class="groupe-textes" id="<%= noeud.chemin %>">
+      <legend><%= noeud.libelle %></legend>
+      <% if (noeud.aide) { %><p class="champ-formulaire__aide"><%= noeud.aide %></p><% } %>
+      <% noeud.champs.forEach(function (n) { %><%- include('noeud', { noeud: n, racine: false }) %><% }) %>
+    </fieldset>
+  <% } %>
+<% } else if (noeud.type === 'liste') { %>
+  <fieldset class="groupe-textes" id="<%= noeud.chemin %>">
+    <legend><%= noeud.libelle %></legend>
+    <% noeud.elements.forEach(function (n) { %>
+      <div class="element-liste">
+        <%- include('noeud', { noeud: n, racine: false }) %>
+        <button class="bouton bouton--discret" type="submit" name="action" value="retirer:<%= n.chemin %>">Retirer « <%= n.libelle %> »</button>
+      </div>
+    <% }) %>
+    <button class="bouton bouton--contour" type="submit" name="action" value="ajouter:<%= noeud.chemin %>">Ajouter à « <%= noeud.libelle %> »</button>
+  </fieldset>
+<% } else if (noeud.type === 'bilingue') { %>
+  <div class="paire">
+    <%- include('../partials/champ', { nom: noeud.chemin + '.fr', libelle: noeud.libelle + ' (français)', valeur: noeud.valeur.fr, long: noeud.long }) %>
+    <%- include('../partials/champ', { nom: noeud.chemin + '.en', libelle: noeud.libelle + ' (anglais)', valeur: noeud.valeur.en, long: noeud.long }) %>
+  </div>
+<% } else if (noeud.type === 'case') { %>
+  <div class="champ-formulaire">
+    <input type="hidden" name="<%= noeud.chemin %>.present" value="1">
+    <label class="case"><input type="checkbox" name="<%= noeud.chemin %>" value="oui"<% if (noeud.valeur) { %> checked<% } %>> <span><%= noeud.libelle %></span></label>
+  </div>
+<% } else { %>
+  <%- include('../partials/champ', { nom: noeud.chemin, libelle: noeud.libelle, valeur: noeud.valeur, long: noeud.long, erreur: erreurs[noeud.chemin] }) %>
+<% } %>

@@ -1,21 +1,23 @@
 {
-  "name": "site-christ-presence-internationale",
+  "name": "christ-presence-internationale",
   "version": "1.0.0",
-  "description": "Site web de l’église Christ Présence Internationale (prototype)",
+  "description": "Site et application de l’église Christ Présence Internationale",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "jest",
+    "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning node_modules/jest/bin/jest.js",
     "build": "node scripts/build-static.js",
-    "contenu": "node scripts/check-contenu.js"
+    "contenu": "node scripts/check-contenu.js",
+    "responsable": "node scripts/creer-responsable.js"
   },
   "license": "UNLICENSED",
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "ejs": "^7.0.2",
     "express": "^4.22.3",
-    "express-rate-limit": "^8.7.2",
-    "helmet": "^8.3.0"
+    "helmet": "^8.3.0",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "jest": "^30.5.2",
@@ -23,7 +25,7 @@
   },
   "private": true,
   "engines": {
-    "node": ">=18.11"
+    "node": ">=22"
   },
   "jest": {
     "testEnvironment": "node"

@@ -1,0 +1,31 @@
+<%# Page Installer l'application (iPhone et Android). %>
+<%- include('partials/debut') %>
+<%- include('partials/en-tete-page', { titre: t("Installer l'application"), introduction: t("Ajoutez l'église à l'écran d'accueil de votre téléphone. C'est gratuit et cela prend moins d'une minute.") }) %>
+
+<div class="section">
+  <div class="conteneur">
+    <p class="installation" data-installation hidden>
+      <button class="bouton bouton--principal" type="button" data-installer><%= t('Installer maintenant') %></button>
+    </p>
+    <ul class="grille-cartes" role="list">
+      <li class="carte">
+        <h2 class="carte__titre">iPhone</h2>
+        <ol class="liste-etapes">
+          <li><%= t('Ouvrez cette page dans Safari.') %></li>
+          <li><%= t("Touchez le bouton Partager : un carré avec une flèche vers le haut.") %></li>
+          <li><%= t("Choisissez « Sur l'écran d'accueil », puis « Ajouter ».") %></li>
+        </ol>
+      </li>
+      <li class="carte">
+        <h2 class="carte__titre">Android</h2>
+        <ol class="liste-etapes">
+          <li><%= t('Ouvrez cette page dans Chrome.') %></li>
+          <li><%= t('Touchez les trois points en haut à droite.') %></li>
+          <li><%= t("Choisissez « Ajouter à l'écran d'accueil », puis « Installer ».") %></li>
+        </ol>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<%- include('partials/fin') %>

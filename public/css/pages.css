@@ -497,3 +497,27 @@
 .texte-legal__titre {
   font-size: var(--t-xl);
 }
+
+/* ===== DONS ===== */
+.section .alerte--erreur[role="note"] {
+  margin-bottom: var(--e-5);
+}
+
+.don__numero {
+  font-family: var(--f-titre);
+  font-size: var(--t-xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== INSTALLER ===== */
+.installation {
+  margin-bottom: var(--e-5);
+}
+
+.liste-etapes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-3);
+  padding-left: 1.3rem;
+}

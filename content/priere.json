@@ -1,0 +1,25 @@
+{
+  "_aide": "Textes de la page Demande de prière.",
+  "introduction": {
+    "fr": "Confiez-nous un sujet de prière. Vous pouvez rester anonyme.",
+    "en": "Share a prayer request with us. You can stay anonymous."
+  },
+  "encouragement": {
+    "texte": {
+      "fr": "Ne vous inquiétez de rien ; mais en toute chose faites connaître vos besoins à Dieu.",
+      "en": "Be careful for nothing; but in every thing let your requests be made known unto God."
+    },
+    "reference": {
+      "fr": "Philippiens 4.6 (Louis Segond 1910)",
+      "en": "Philippians 4:6 (King James Version)"
+    }
+  },
+  "confidentialite": {
+    "fr": "Votre demande est lue uniquement par les responsables de l'église. Elle n'est jamais affichée sur le site et elle est supprimée au bout de 12 mois.",
+    "en": "Your request is read only by the church leaders. It is never shown on the site and is deleted after 12 months."
+  },
+  "confirmation": {
+    "fr": "Merci de votre confiance. Les responsables prieront pour vous.",
+    "en": "Thank you for your trust. The church leaders will pray for you."
+  }
+}
